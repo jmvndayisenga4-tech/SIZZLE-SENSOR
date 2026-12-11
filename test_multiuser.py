@@ -5,6 +5,7 @@ os.environ["DJANGO_DB_PATH"] = os.path.join(tmp, "t.sqlite3")
 os.environ["DJANGO_REQUIRE_APPROVAL"] = "0"
 os.environ["DJANGO_SETTINGS_MODULE"] = "sizzle_project.settings"
 import django; django.setup()
+from cooker.simulator import ENERGY_CAP_KWH
 from django.core.management import call_command
 call_command("migrate", verbosity=0)
 from django.test import Client
@@ -102,7 +103,7 @@ check(s["temperature"] > 60 and s["state"] in ("BOIL","SIMMER","READY") and s["e
       f"2 min away at 20x: now {s['state']}, {s['temperature']:.0f}C, {s['energy']:.3f} kWh")
 row = Cooker.objects.get(pk=a_ck.pk); d = row.state_data; d["last_tick"] -= 3 * 3600; row.state_data = d; row.save()
 s = api(alice, a_ck.pk).json()
-check(s["state"] == "READY" and s["energy"] <= 0.5 + 1e-9 and s["ready"] is True, f"long absence ends READY, energy {s['energy']} <= 0.50 cap")
+check(s["state"] == "READY" and s["energy"] <= ENERGY_CAP_KWH + 1e-9 and s["ready"] is True, f"long absence ends READY, energy {s['energy']} within cap")
 check(api(bob, b_ck.pk).json()["state"] == "IDLE", "Bob's cooker was not affected")
 
 # --- 8. multiple cookers per user, limit, rename, delete ------------------------------------
@@ -141,7 +142,7 @@ def worker(n):
 ts = [threading.Thread(target=worker, args=(n,)) for n in range(8)]
 t0 = time.time(); [t.start() for t in ts]; [t.join() for t in ts]
 check(not errors, f"200 concurrent requests, no errors ({time.time()-t0:.1f}s)")
-check(max(energies) <= 0.5 + 1e-9, "energy never exceeds the 0.50 kWh cap under load")
+check(max(energies) <= ENERGY_CAP_KWH + 1e-9, "energy never exceeds the cap under load")
 
 # --- 11. admin approval -------------------------------------------------------------------------
 from django.test import override_settings

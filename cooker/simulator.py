@@ -19,7 +19,8 @@ try:
 except Exception:                      # tzdata missing: Rwanda is UTC+2 all year
     _SUN_TZ = timezone(timedelta(hours=2))
 
-ENERGY_CAP_KWH = 0.50          # hard cap - never exceeded
+ENERGY_CAP_KWH = float(os.environ.get("ENERGY_CAP_KWH", "1.50"))   # hard cap per cook (kWh) - never exceeded;
+                                                                    # sized for family batches (5-6 people)
 TICK_SECONDS = 0.5             # simulator tick
 AMBIENT_TEMP = 24.0            # room temperature (deg C)
 HISTORY_LEN = 180              # ~90 s of samples at 0.5 s/tick
@@ -34,18 +35,24 @@ HARD_FOODS = ("beans", "maize", "cassava")
 
 # Per food: label/icon, base cook time (min) and temperature for the reference batch ``ref_kg``,
 # pressure cooking, ``cp`` = specific heat of the raw food (kJ/kg.K) and ``water`` = litres of
-# water added per kg of food.
+# water added per kg of food. ``kg_options`` = the amounts offered as one-tap choices (about 5-6 people),
+# ``default_kg`` = the amount selected when the food is chosen. ``ref_kg`` only anchors the time model.
 FOODS = {
     "beans":   {"label": "Beans",   "icon": "\U0001FAD8", "time": 45, "temp": 115, "pressure": True,
-                "ref_kg": 0.50, "cp": 1.8, "water": 2.5},
+                "ref_kg": 0.50, "cp": 1.8, "water": 2.5,
+                "kg_options": (0.5, 1, 1.5, 2), "default_kg": 1.0},
     "maize":   {"label": "Maize",   "icon": "\U0001F33D", "time": 30, "temp": 110, "pressure": True,
-                "ref_kg": 0.50, "cp": 1.8, "water": 2.0},
+                "ref_kg": 0.50, "cp": 1.8, "water": 2.0,
+                "kg_options": (1, 2, 3), "default_kg": 2.0},
     "cassava": {"label": "Cassava", "icon": "\U0001F360", "time": 35, "temp": 112, "pressure": True,
-                "ref_kg": 1.00, "cp": 3.3, "water": 0.8},
+                "ref_kg": 1.00, "cp": 3.3, "water": 0.8,
+                "kg_options": (2, 3, 4), "default_kg": 3.0},
     "rice":    {"label": "Rice",    "icon": "\U0001F35A", "time": 20, "temp": 100, "pressure": False,
-                "ref_kg": 0.50, "cp": 1.8, "water": 1.5},
+                "ref_kg": 0.50, "cp": 1.8, "water": 1.5,
+                "kg_options": (1, 2, 3), "default_kg": 2.0},
     "potato":  {"label": "Potato",  "icon": "\U0001F954", "time": 25, "temp": 105, "pressure": False,
-                "ref_kg": 1.00, "cp": 3.4, "water": 0.6},
+                "ref_kg": 1.00, "cp": 3.4, "water": 0.6,
+                "kg_options": (2, 3, 4), "default_kg": 3.0},
 }
 
 # ---- how much energy and time a batch needs (so cost can be shown BEFORE cooking) -------------
@@ -112,7 +119,7 @@ class SmartCooker:
         self.state = "IDLE"            # IDLE | PREHEAT | BOIL | SIMMER | READY
         self.mode = "AUTO"
         self.current_food = "beans"
-        self.quantity_kg = FOODS[self.current_food]["ref_kg"]     # how much food is in the pot
+        self.quantity_kg = FOODS[self.current_food]["default_kg"]     # how much food is in the pot
 
         self.power = 0
         self.pressure = FOODS[self.current_food]["pressure"]
@@ -220,7 +227,7 @@ class SmartCooker:
                     self.temperature = max(self.target_temp - 1.5, self.temperature - 0.05 * sim_dt)
 
                 # A full cook at 100 % power uses this batch's energy budget. If the batch needs more than
-                # the cap, the 0.50 kWh safety stop below ends the cook early (food not fully cooked).
+                # the cap, the energy-cap safety stop below ends the cook early (food not fully cooked).
                 budget = self.energy_budget or ENERGY_CAP_KWH
                 increment = (self.power / 100.0) * (budget / cooking_seconds) * sim_dt
                 self.energy = min(self.energy + increment, ENERGY_CAP_KWH)
@@ -282,11 +289,11 @@ class SmartCooker:
         if c.current_food not in FOODS:
             c.current_food = "beans"
         if "quantity_kg" not in data:                       # saved before amounts existed
-            c.quantity_kg = FOODS[c.current_food]["ref_kg"]
+            c.quantity_kg = FOODS[c.current_food]["default_kg"]
         try:
             c.quantity_kg = clamp_kg(c.current_food, c.quantity_kg)
         except (TypeError, ValueError):
-            c.quantity_kg = FOODS[c.current_food]["ref_kg"]
+            c.quantity_kg = FOODS[c.current_food]["default_kg"]
         if not data.get("energy_budget"):                  # saved before amounts existed
             c.energy_budget = round(energy_estimate_kwh(c.current_food, c.quantity_kg), 4)
         if c.mode not in MODES:
@@ -466,7 +473,7 @@ class SmartCooker:
 
         with self.lock:
             self.current_food = key
-            self.quantity_kg = FOODS[key]["ref_kg"]       # each food starts at its usual batch
+            self.quantity_kg = FOODS[key]["default_kg"]     # each food starts at its family batch
             self.target_temp = float(FOODS[key]["temp"])
             self.pressure = FOODS[key]["pressure"]
             self._reset_locked()
@@ -555,7 +562,8 @@ class SmartCooker:
                 "foods": {
                     k: {"label": v["label"], "icon": v["icon"], "time": v["time"],
                         "temp": v["temp"], "pressure": v["pressure"], "ref_kg": v["ref_kg"],
-                        "min_kg": MIN_KG, "max_kg": v["max_kg"], "water": v["water"]}
+                        "min_kg": MIN_KG, "max_kg": v["max_kg"], "water": v["water"],
+                        "kg_options": list(v["kg_options"]), "default_kg": v["default_kg"]}
                     for k, v in FOODS.items()
                 },
                 "modes": list(MODES),

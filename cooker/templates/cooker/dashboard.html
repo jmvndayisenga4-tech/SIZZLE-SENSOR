@@ -453,6 +453,52 @@
             color: var(--mu)
         }
         
+        #qtyPresets {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 16px
+        }
+        
+        #qtyPresets button {
+            min-width: 84px;
+            padding: 10px 16px;
+            border-radius: 14px;
+            border: 1px solid var(--line);
+            background: var(--card2);
+            color: var(--tx);
+            font: inherit;
+            font-weight: 800;
+            cursor: pointer;
+            transition: .18s
+        }
+        
+        #qtyPresets button small {
+            display: block;
+            font-size: .68rem;
+            font-weight: 500;
+            color: var(--mu)
+        }
+        
+        #qtyPresets button:hover:not(:disabled) {
+            transform: translateY(-2px)
+        }
+        
+        #qtyPresets button.active {
+            background: linear-gradient(135deg, #ff8a4c, #f2541b);
+            border-color: transparent;
+            color: #fff
+        }
+        
+        #qtyPresets button.active small {
+            color: rgba(255, 255, 255, .85)
+        }
+        
+        #qtyPresets button:disabled {
+            opacity: .55;
+            cursor: not-allowed
+        }
+        
         .amount-row {
             display: flex;
             align-items: center;
@@ -910,14 +956,14 @@
     </style>
 </head>
 
-<body class="ss3" data-state-url="{% url 'api_state' cooker.pk %}" data-command-url="{% url 'api_command' cooker.pk %}" data-csrf="{{ csrf_token }}" data-qr-url="{% url 'qr_png' %}" data-sw-url="{% url 'service_worker' %}">
+<body class="ss3" data-state-url="{% url 'api_state' cooker.pk %}" data-command-url="{% url 'api_command' cooker.pk %}" data-csrf="{{ csrf_token }}" data-energy-cap="{{ energy_cap|stringformat:'f' }}" data-qr-url="{% url 'qr_png' %}" data-sw-url="{% url 'service_worker' %}">
     <div class="wrap">
 
         <header class="top">
             <div class="logo"><i class="bi bi-fire"></i></div>
             <div>
                 <h1>Sizzle <span>Sense</span></h1>
-                <div class="sub">{{ cooker.name }} &middot; 0.50 kWh cap</div>
+                <div class="sub">{{ cooker.name }} &middot; {{ energy_cap|floatformat:2 }} kWh cap</div>
             </div>
             <div class="ms-auto d-flex gap-2 align-items-center">
                 <span class="pill"><i class="bi bi-circle-fill text-success" id="netDot" style="font-size:.5rem"></i><span id="netTxt">live</span></span>
@@ -1008,7 +1054,7 @@
             <div class="stats">
                 <div class="card2 stat wide">
                     <div class="lbl"><span class="ico i-a"><i class="bi bi-lightning-charge-fill"></i></span>Energy used</div>
-                    <div class="big"><span id="energy">0.000</span> <small>/ 0.50 kWh</small></div>
+                    <div class="big"><span id="energy">0.000</span> <small>/ {{ energy_cap|floatformat:2 }} kWh</small></div>
                     <div class="progress">
                         <div class="progress-bar cap" id="energyBar" style="width:0"></div>
                     </div>
@@ -1051,10 +1097,11 @@
         <section class="card2 mt-3">
             <div class="lbl"><i class="bi bi-basket"></i>What are you cooking?</div>
             <div id="foodRow"></div>
+            <div id="qtyPresets" role="group" aria-label="Choose amount of food in kg"></div>
             <div class="amount-row">
-                <label for="qtyInput">Amount of food</label>
+                <label for="qtyInput">Amount of food <small class="text-secondary fw-normal">(kg, family size)</small></label>
                 <div class="amount-field">
-                    <input type="number" id="qtyInput" inputmode="decimal" min="0.05" max="100" step="0.01" value="0.50" aria-describedby="planLine">
+                    <input type="number" id="qtyInput" inputmode="decimal" min="0.05" max="100" step="0.01" value="1.00" aria-describedby="planLine">
                     <span class="unit">kg</span>
                     <button type="button" class="btn btn-sm text-white fw-bold" id="qtyBtn" style="background:linear-gradient(135deg,#ff8a4c,#f2541b)">Set</button>
                 </div>
@@ -1199,7 +1246,7 @@
                 $('#ckTemp').textContent = Math.round(t) + '°';
                 $('#ckState').textContent = st;
                 document.querySelectorAll('.ph').forEach(p => p.classList.toggle('on', p.dataset.s === st));
-                $('#capPct').textContent = Math.round(num('#energy') / 0.5 * 100);
+                $('#capPct').textContent = Math.round(num('#energy') / {{ energy_cap|stringformat:'f' }} * 100);
                 const pr = $('#pressureBtn').classList.contains('on');
                 document.body.dataset.pr = pr ? 1 : 0;
                 document.body.dataset.heat = (num('#power') > 0 && st !== 'IDLE') ? 1 : 0;

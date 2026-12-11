@@ -192,7 +192,8 @@ def user_reject(request, pk):
 @ensure_csrf_cookie
 def cooker_page(request, pk):
     cooker = get_object_or_404(Cooker, pk=pk, owner=request.user)
-    return render(request, "cooker/dashboard.html", {"cooker": cooker})
+    from .simulator import ENERGY_CAP_KWH
+    return render(request, "cooker/dashboard.html", {"cooker": cooker, "energy_cap": ENERGY_CAP_KWH})
 
 
 @login_required

@@ -15,6 +15,7 @@
   var lastState = null;
   var readyShown = false;
   var charts = {};
+  var ENERGY_CAP = parseFloat(body.dataset.energyCap) || 1.5;
 
   var $ = function (id) { return document.getElementById(id); };
 
@@ -249,6 +250,28 @@
     }
   }
 
+  /* ---------- amount (kg) presets: one tap per family-size amount ---------- */
+  var presetKey = "";
+  function buildPresets(f, kg, cooking) {
+    var box = $("qtyPresets");
+    if (!box || !f || !f.kg_options) return;
+    var key = f.label + "|" + f.kg_options.join(",") + "|" + (cooking ? 1 : 0);
+    if (key !== presetKey) {                       // rebuild only when the food (or cooking state) changes
+      presetKey = key;
+      box.innerHTML = "";
+      f.kg_options.forEach(function (v) {
+        var b = document.createElement("button");
+        b.type = "button"; b.dataset.kg = v; b.disabled = !!cooking;
+        b.innerHTML = v + " kg" + (v === f.default_kg ? "<small>5\u20136 people</small>" : "<small>&nbsp;</small>");
+        b.addEventListener("click", function () { send("quantity", v); });
+        box.appendChild(b);
+      });
+    }
+    box.querySelectorAll("button").forEach(function (b) {
+      b.classList.toggle("active", Math.abs(parseFloat(b.dataset.kg) - kg) < 0.005);
+    });
+  }
+
   /* ---------- amount (kg) + plan ---------- */
   function renderAmount(st) {
     var q = $("qtyInput");
@@ -256,6 +279,9 @@
     var cooking = ["PREHEAT", "BOIL", "SIMMER"].indexOf(st.state) >= 0;
     if (document.activeElement !== q) q.value = Number(st.quantity_kg).toFixed(2);
     q.disabled = cooking;
+    var pf = st.foods && st.foods[st.food];
+    if (st.energy_cap) ENERGY_CAP = st.energy_cap;
+    buildPresets(pf, st.quantity_kg, cooking);
     $("qtyBtn").disabled = cooking;
     var c = st.cost, f = st.foods && st.foods[st.food];
     if (!c) return;
@@ -400,7 +426,7 @@
       $("simpleNote").classList.remove("d-none");
     } else {
       makeChart("tempChart", "#e94560", 20, 130);
-      makeChart("energyChart", "#f1c40f", 0, 0.5);
+      makeChart("energyChart", "#f1c40f", 0, ENERGY_CAP);
       makeChart("powerChart", "#2ecc71", 0, 100);
     }
 

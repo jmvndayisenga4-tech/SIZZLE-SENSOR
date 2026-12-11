@@ -14,7 +14,7 @@ when logged out).
 There is **no background thread any more**. Whenever a cooker is opened or polled,
 the server replays the real time that has passed since it was last updated, in
 0.5 s steps, so the physics are the same as before and a cooker keeps cooking
-(and stops at the 0.50 kWh cap) while its owner is away. When the owner comes back
+(and stops at the energy cap) while its owner is away. When the owner comes back
 the cooker shows READY / the right temperature.
 
 ## Approving new accounts
@@ -73,10 +73,14 @@ REG tariff, RWF per kg, minutes, and how much water to add.
   the cooker's efficiency) plus the heat lost while it simmers. See `energy_estimate_kwh` in
   `cooker/simulator.py`; the constants per food (`cp`, `water`, `ref_kg`) are at the top of that file.
 * Cooking time grows a little with the batch (the usual batch keeps the standard time).
-* There is no limit per food. The 0.50 kWh battery cap is still a hard safety stop: if a batch
-  needs more (for example more than about 0.9 kg of beans), the plan line turns amber and says so,
-  the cooker stops at the cap with "energy cap reached" (food only partly cooked) and bills only
-  the energy used. The plan line suggests how many smaller batches would fit.
+* **Family batches (about 5-6 people).** Each food offers one-tap amounts on the dashboard, plus a
+  custom kg box: Rice 1 / 2 / 3 kg, Beans 0.5 / 1 / 1.5 / 2 kg, Maize 1 / 2 / 3 kg, Cassava 2 / 3 / 4 kg,
+  Potato 2 / 3 / 4 kg. Edit `kg_options` and `default_kg` per food at the top of `cooker/simulator.py`.
+* The per-cook energy cap is a hard safety stop, **1.50 kWh** by default (set the `ENERGY_CAP_KWH`
+  environment variable to change it). Every preset fits inside it; if a custom amount needs more (for
+  example about 3.5 kg of beans or 5.8 kg of rice) the plan line turns amber, the cooker stops at the cap with
+  "energy cap reached" (food only partly cooked) and bills only the energy used. The plan line suggests how
+  many smaller batches would fit.
 * The amount can only be changed while the cooker is idle or ready. Changing food goes back to
   that food's usual batch.
 * Every booked cook stores its kg, so **Recent cooks** shows kg and RWF per kg.
@@ -204,7 +208,7 @@ has its own key (`Cooker.device_key`, created by migration `0004`, so run `pytho
 Anyone who knows the key can set that cooker's sunlight reading, so keep it private.
 
 ### Charcoal saved vs solar energy (every 5 trials)
-A **trial** is one finished cook (ran to the end or to the 0.50 kWh cap; stopped / reset cooks do not
+A **trial** is one finished cook (ran to the end or to the energy cap; stopped / reset cooks do not
 count), counted per account. The **Charcoal saved** card shows the progress to the next report and,
 after every 5th trial, a report for those 5 cooks:
 
