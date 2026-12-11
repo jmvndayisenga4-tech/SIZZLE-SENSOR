@@ -57,9 +57,24 @@ class Handle:
 @contextmanager
 def open_cooker(user, pk):
     """Yield a Handle for ``user``'s cooker ``pk``. Raises Cooker.DoesNotExist if not theirs."""
+    with _open(pk, owner=user) as handle:
+        yield handle
+
+
+@contextmanager
+def open_cooker_by_key(pk, key):
+    """Same, for a device (the pyranometer) that proves itself with the cooker's device key."""
+    if not key:
+        raise Cooker.DoesNotExist
+    with _open(pk, device_key=key) as handle:
+        yield handle
+
+
+@contextmanager
+def _open(pk, **lookup):
     with _lock_for(pk):
         with transaction.atomic():
-            obj = Cooker.objects.select_for_update().get(pk=pk, owner=user)
+            obj = Cooker.objects.select_for_update().get(pk=pk, **lookup)
             sim = SmartCooker.from_dict(obj.state_data)
             handle = Handle(obj, sim, sim.advance())
             handle.settle()

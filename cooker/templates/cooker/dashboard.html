@@ -889,6 +889,24 @@
                 transition: none!important
             }
         }
+
+        /* ---- pyranometer + charcoal cards ---- */
+        .solar-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap }
+        .solar-src { font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; color: var(--mu); border: 1px solid var(--line); border-radius: 999px; padding: 2px 9px }
+        .solar-level { font-weight: 800; font-size: .78rem; letter-spacing: .08em; padding: 3px 12px; border-radius: 999px; color: #fff; background: #64748b }
+        #solarCard[data-level="HIGH"] { border-color: #e08a00 }
+        #solarCard[data-level="HIGH"] .solar-level { background: #e08a00 }
+        #solarCard[data-level="MEDIUM"] .solar-level { background: #a07c00 }
+        #solarCard[data-level="LOW"] .solar-level { background: #64748b }
+        #solarBar { background: linear-gradient(90deg, #64748b, #ffb02e, #ff7a1a) }
+        .solar-msg { margin: 10px 0 4px; font-weight: 600; line-height: 1.4 }
+        .solar-test { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; font-size: .8rem; color: var(--mu) }
+        .dev-box { margin-top: 8px; font-size: .82rem; color: var(--mu) }
+        .dev-box code { display: block; padding: 6px 8px; margin: 3px 0 8px; border: 1px solid var(--line); border-radius: 8px; word-break: break-all; color: var(--tx, inherit); background: var(--card) }
+        .dev-box button { font-size: .75rem; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: inherit }
+        .cc-report { margin-top: 10px; padding: 10px 12px; border: 1px dashed var(--amb); border-radius: 12px; font-size: .88rem; line-height: 1.55 }
+        .cc-report .t { font-weight: 700; margin-bottom: 2px }
+        .cc-report .s { font-weight: 800; color: var(--amb) }
     </style>
 </head>
 
@@ -962,6 +980,31 @@
                 </div>
             </section>
 
+            <section class="card2 mt-3" id="solarCard" data-level="LOW">
+                <div class="solar-top">
+                    <div class="lbl mb-0"><span class="ico i-a"><i class="bi bi-brightness-high-fill"></i></span>Pyranometer &middot; solar intensity</div>
+                    <div><span class="solar-src" id="solarSrc">simulated sun</span> <span class="solar-level" id="solarLevel">LOW</span></div>
+                </div>
+                <div class="big"><span id="solarVal">0</span> <small>W/m&sup2;</small></div>
+                <div class="progress"><div class="progress-bar" id="solarBar" style="width:0"></div></div>
+                <div class="solar-msg" id="solarMsg" aria-live="polite">Reading sunlight&hellip;</div>
+                <div class="solar-test">Test without a sensor:
+                    <button type="button" class="chip" data-solar="900">&#9728;&#65039; High</button>
+                    <button type="button" class="chip" data-solar="450">&#9925; Medium</button>
+                    <button type="button" class="chip" data-solar="150">&#9729;&#65039; Low</button>
+                    <button type="button" class="chip" data-solar="auto">Auto</button>
+                </div>
+                <details class="recent"><summary>Connect the real pyranometer (Arduino / ESP32)</summary>
+                    <div class="dev-box">
+                        Send <b>{"solar": 742}</b> (W/m&sup2;) as a POST with the header <b>X-Device-Key</b> to:
+                        <code id="devUrl">--</code>
+                        Device key (keep it secret):
+                        <code id="devKey">--</code>
+                        <button type="button" data-copy="devUrl">Copy address</button> <button type="button" data-copy="devKey">Copy key</button>
+                    </div>
+                </details>
+            </section>
+
             <div class="stats">
                 <div class="card2 stat wide">
                     <div class="lbl"><span class="ico i-a"><i class="bi bi-lightning-charge-fill"></i></span>Energy used</div>
@@ -980,6 +1023,17 @@
                     </div>
                     <div class="hint" id="costHint">Loading tariff&hellip;</div>
                     <details class="recent"><summary>Recent cooks</summary><div id="recentList" class="recent-list"></div></details>
+                </div>
+                <div class="card2 stat wide" id="charcoalCard">
+                    <div class="lbl"><span class="ico i-f"><i class="bi bi-fire"></i></span>Charcoal saved vs solar energy</div>
+                    <div class="big"><span id="ccSaved">0</span> <small id="ccCur">RWF charcoal saved so far</small></div>
+                    <div class="progress"><div class="progress-bar" id="ccBar" style="width:0"></div></div>
+                    <div class="hint" id="ccProgress">0 trials done</div>
+                    <div class="cost-row mt-2">
+                        <div><span class="k">Solar energy used</span><b id="ccKwh">0.00</b> <span class="u">kWh &middot; worth</span> <b id="ccSolarCost">0</b> <span class="u">RWF</span></div>
+                        <div><span class="k">Charcoal it replaces</span><b id="ccKg">0.00</b> <span class="u">kg &middot;</span> <b id="ccCharCost">0</b> <span class="u">RWF</span></div>
+                    </div>
+                    <div class="cc-report" id="ccReport">Finish 5 cooks to get the first charcoal-savings report.</div>
                 </div>
                 <div class="card2 stat">
                     <div class="lbl"><span class="ico i-f"><i class="bi bi-reception-4"></i></span>Heater power</div>
@@ -1082,7 +1136,8 @@
                 <div class="display-3 mb-2 pulse"><i class="bi bi-egg-fried text-warning"></i></div>
                 <h3 class="h5 fw-bold">Your food is ready!</h3>
                 <p class="text-secondary small mb-2" id="readyReason">Cook complete.</p>
-                <p class="fw-bold mb-3" id="readyCost"></p>
+                <p class="fw-bold mb-2" id="readyCost"></p>
+                <p class="small mb-3" id="readyReport"></p>
                 <button class="btn text-white fw-bold w-100" style="background:linear-gradient(135deg,#ff8a4c,#f2541b)" data-bs-dismiss="modal">Nice, thanks</button>
             </div>
         </div>

@@ -1,3 +1,5 @@
+import secrets
+
 from django.conf import settings
 from django.db import models
 
@@ -8,11 +10,20 @@ class Cooker(models.Model):
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="cookers")
     name = models.CharField(max_length=60, default="My cooker")
     state_data = models.JSONField(default=dict, blank=True)
+    # secret the Arduino / pyranometer sends with every reading (shown to the owner on the cooker page)
+    device_key = models.CharField(max_length=64, blank=True, default="", editable=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ["created_at", "pk"]
+
+    def save(self, *args, **kwargs):
+        if not self.device_key:
+            self.device_key = secrets.token_urlsafe(24)
+            if kwargs.get("update_fields") is not None:
+                kwargs["update_fields"] = list(kwargs["update_fields"]) + ["device_key"]
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return "%s (%s)" % (self.name, self.owner)

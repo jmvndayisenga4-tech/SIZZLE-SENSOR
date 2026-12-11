@@ -6,15 +6,31 @@ is loaded, ``advance()`` replays the real time that has passed since its last
 update in small steps, so the physics are identical to the old always-running
 simulation and the cooker keeps "cooking" while its owner is away.
 """
+import math
+import os
 import threading
 import time
 from collections import deque
+from datetime import datetime, timedelta, timezone
+
+try:
+    from zoneinfo import ZoneInfo
+    _SUN_TZ = ZoneInfo(os.environ.get("BILLING_TIME_ZONE", "Africa/Kigali"))
+except Exception:                      # tzdata missing: Rwanda is UTC+2 all year
+    _SUN_TZ = timezone(timedelta(hours=2))
 
 ENERGY_CAP_KWH = 0.50          # hard cap - never exceeded
 TICK_SECONDS = 0.5             # simulator tick
 AMBIENT_TEMP = 24.0            # room temperature (deg C)
 HISTORY_LEN = 180              # ~90 s of samples at 0.5 s/tick
 MAX_CATCHUP_SECONDS = 4 * 3600  # never replay more than this after a long absence
+
+# Pyranometer (solar intensity in W/m2). Advice only: it never blocks or slows a cook.
+SOLAR_HIGH_WM2 = float(os.environ.get("SOLAR_HIGH_WM2", "600"))    # at/above: good time to cook
+SOLAR_LOW_WM2 = float(os.environ.get("SOLAR_LOW_WM2", "300"))      # below: too weak for hard food
+SOLAR_SENSOR_MAX_AGE = float(os.environ.get("SOLAR_SENSOR_MAX_AGE", "120"))   # seconds a reading stays fresh
+SOLAR_MAX_WM2 = 1500.0                                              # sanity limit for readings
+HARD_FOODS = ("beans", "maize", "cassava")
 
 # Per food: label/icon, base cook time (min) and temperature for the reference batch ``ref_kg``,
 # pressure cooking, ``cp`` = specific heat of the raw food (kJ/kg.K) and ``water`` = litres of
@@ -73,6 +89,7 @@ def _max_kg(key):
 
 
 for _k, _f in FOODS.items():
+    _f["hard"] = _k in HARD_FOODS     # needs lots of heat: advised against when the sun is weak
     _f["min_kg"] = MIN_KG
     _f["max_kg"] = _max_kg(_k)      # biggest batch one cook can finish inside the 0.50 kWh cap
 
@@ -116,6 +133,9 @@ class SmartCooker:
         self.ready_reason = None
         self.cook_open = False         # True from start() until that cook ends (billing)
         self.finished_cooks = []       # ended cooks waiting to be written to the database
+        self.solar_manual = None       # W/m2 typed with the test buttons (None = not used)
+        self.solar_sensor = None       # last W/m2 posted by the real pyranometer
+        self.solar_sensor_at = None    # when it was posted (epoch seconds)
         self.history = deque(maxlen=HISTORY_LEN)
         self._last_tick = time.time()
 
@@ -240,6 +260,7 @@ class SmartCooker:
         "temperature", "energy", "elapsed", "cooking_seconds", "remaining",
         "should_shutdown", "started_at", "ready_at", "ready_reason",
         "cook_open", "finished_cooks", "quantity_kg", "energy_budget",
+        "solar_manual", "solar_sensor", "solar_sensor_at",
     )
 
     def to_dict(self):
@@ -300,6 +321,78 @@ class SmartCooker:
                     break
             self._last_tick = now
             return True
+
+    # -- pyranometer ---------------------------------------------------------
+    @staticmethod
+    def _sun_model(now):
+        """No sensor yet: clear-sky estimate from the time of day (about 1000 W/m2 at noon)."""
+        t = datetime.fromtimestamp(now, tz=_SUN_TZ)
+        hour = t.hour + t.minute / 60.0
+        if hour <= 6.0 or hour >= 18.0:
+            return 0.0
+        return 1000.0 * math.sin(math.pi * (hour - 6.0) / 12.0)
+
+    def solar_reading(self, now=None):
+        """(W/m2, source). Source: MANUAL = test buttons, SENSOR = real pyranometer, SIM = time-of-day model."""
+        now = time.time() if now is None else now
+        with self.lock:
+            if self.solar_manual is not None:
+                return float(self.solar_manual), "MANUAL"
+            if self.solar_sensor is not None and self.solar_sensor_at and now - self.solar_sensor_at <= SOLAR_SENSOR_MAX_AGE:
+                return float(self.solar_sensor), "SENSOR"
+            return self._sun_model(now), "SIM"
+
+    def solar_advice(self, now=None):
+        """Reading + the plain-language message for the food that is selected."""
+        w, source = self.solar_reading(now)
+        with self.lock:
+            food = FOODS[self.current_food]
+            if w >= SOLAR_HIGH_WM2:
+                level = "HIGH"
+                msg = "Solar intensity is high please cook because the power [radiation] is high to cook."
+            elif w < SOLAR_LOW_WM2:
+                level = "LOW"
+                msg = ("Solar intensity is low - do not cook hard food (beans, maize, cassava) "
+                       "because power radiation is too low.")
+                if not food["hard"]:
+                    msg += " %s is a soft food and may still cook, but slowly." % food["label"]
+            else:
+                level = "MEDIUM"
+                msg = ("Solar intensity is moderate - soft food (rice, potato) is fine; hard food "
+                       "(beans, maize, cassava) will be slow, so wait for stronger sun if you can.")
+            return {"w": int(round(w)), "source": source, "level": level, "message": msg,
+                    "high": SOLAR_HIGH_WM2, "low": SOLAR_LOW_WM2, "max": SOLAR_MAX_WM2,
+                    "hard_food": bool(food["hard"]),
+                    "good": level == "HIGH" or (level == "MEDIUM" and not food["hard"])}
+
+    def feed_sensor(self, watts, now=None):
+        """Store a reading from the real pyranometer (called by the device endpoint)."""
+        try:
+            w = float(watts)
+        except (TypeError, ValueError):
+            raise ValueError("solar must be a number (W/m2)")
+        if not (w == w) or w < 0 or w > SOLAR_MAX_WM2:
+            raise ValueError("solar must be between 0 and %g W/m2" % SOLAR_MAX_WM2)
+        with self.lock:
+            self.solar_sensor = w
+            self.solar_sensor_at = time.time() if now is None else now
+            return True, "solar=%d" % int(round(w))
+
+    def set_solar(self, value):
+        """A number = test value in W/m2; 'auto' = use the real sensor (or the time-of-day model)."""
+        text = str(value).strip().lower()
+        with self.lock:
+            if text in ("auto", "", "none", "null"):
+                self.solar_manual = None
+                return True, "solar=auto"
+            try:
+                w = float(text)
+            except ValueError:
+                raise ValueError("solar must be a number (W/m2) or 'auto'")
+            if not (w == w) or w < 0 or w > SOLAR_MAX_WM2:
+                raise ValueError("solar must be between 0 and %g W/m2" % SOLAR_MAX_WM2)
+            self.solar_manual = w
+            return True, "solar=%d (test)" % int(round(w))
 
     # -- commands ----------------------------------------------------------
     def start(self):
@@ -441,6 +534,7 @@ class SmartCooker:
             "pressure": lambda: self.set_pressure(value),
             "target": lambda: self.set_target_temp(value),
             "speed": lambda: self.set_sim_speed(value),
+            "solar": lambda: self.set_solar(value),
         }
         if command not in table:
             raise ValueError("unknown command: %s" % command)
@@ -488,6 +582,7 @@ class SmartCooker:
                 "ready": self.state == "READY",
                 "ready_reason": self.ready_reason,
                 "ready_at": self.ready_at,
+                "solar": self.solar_advice(),
                 "history": list(self.history),
                 "server_time": round(time.time(), 3),
             }

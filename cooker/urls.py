@@ -38,6 +38,7 @@ urlpatterns = [
     path("c/<int:pk>/api/state", views.api_state, name="api_state"),
     path("c/<int:pk>/api/command", views.api_command, name="api_command"),
     path("c/<int:pk>/api/reset", views.api_reset, name="api_reset"),
+    path("c/<int:pk>/api/sensor", views.api_sensor, name="api_sensor"),   # pyranometer / Arduino
 
     # shared helpers / PWA
     path("healthz", views.healthz, name="healthz"),

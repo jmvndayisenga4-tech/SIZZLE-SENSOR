@@ -172,3 +172,50 @@ cooker/
 - `GET  /c/<id>/api/state` - full snapshot (state, readings, history, links)
 - `POST /c/<id>/api/command` - `{"command": "start|stop|reset|mode|food|power|pressure|target|speed", "value": ...}`
 - `POST /c/<id>/api/reset`, `GET /healthz`, `GET /qr.png?url=...`
+
+## Solar intensity (pyranometer) and charcoal saved
+
+### Pyranometer advice
+Each cooker page has a **Pyranometer** card with the solar intensity (W/m²), a bar and a message
+(advice only; it never blocks or slows a cook):
+
+| Intensity | Message |
+|---|---|
+| 600 W/m² or more (`SOLAR_HIGH_WM2`) | "Solar intensity is high please cook because the power [radiation] is high to cook." |
+| below 300 W/m² (`SOLAR_LOW_WM2`) | "Solar intensity is low - do not cook hard food (beans, maize, cassava) because power radiation is too low." (soft food such as rice / potato gets a "may cook slowly" note) |
+| in between | moderate: soft food fine, hard food slow |
+
+Where the number comes from (first match wins): the **test buttons** on the card (High / Medium / Low;
+**Auto** switches them off) -> the **real pyranometer** (a reading younger than 2 minutes,
+`SOLAR_SENSOR_MAX_AGE`) -> a **simulated sun** based on the time of day in Kigali (0 at night, about
+1000 W/m² at noon), so the card works before any hardware is connected.
+
+### Connecting the real sensor (Arduino / ESP32)
+Open the cooker page -> **Connect the real pyranometer**. It shows this cooker's address and a secret
+**device key**. Put both in `arduino/sizzle_pyranometer/sizzle_pyranometer.ino` (ESP32 + ADS1115 +
+pyranometer; wiring is in the comments), upload it, and it posts every 10 s:
+
+```
+POST /c/<id>/api/sensor        header  X-Device-Key: <key>        body  {"solar": 742}
+```
+
+No login or CSRF token is needed, only the key (a wrong key gets 401, a bad value 400). Every cooker
+has its own key (`Cooker.device_key`, created by migration `0004`, so run `python manage.py migrate`).
+Anyone who knows the key can set that cooker's sunlight reading, so keep it private.
+
+### Charcoal saved vs solar energy (every 5 trials)
+A **trial** is one finished cook (ran to the end or to the 0.50 kWh cap; stopped / reset cooks do not
+count), counted per account. The **Charcoal saved** card shows the progress to the next report and,
+after every 5th trial, a report for those 5 cooks:
+
+* solar energy used (kWh) and what it is worth at the REG tariff (the cost already stored per cook),
+* the charcoal that would give the same heat in the pot: `kWh / (CHARCOAL_KWH_PER_KG x CHARCOAL_STOVE_EFF)`
+  kg, and its price at `CHARCOAL_PRICE_PER_KG`,
+* **charcoal cost saved** = charcoal cost - solar energy value (cautious: sunlight itself is free).
+
+The "ready" pop-up also announces a new report. Settings (environment variables, defaults in
+brackets): `CHARCOAL_PRICE_PER_KG` (500, **a placeholder: use your local price**), `CHARCOAL_KWH_PER_KG` (8),
+`CHARCOAL_STOVE_EFF` (0.15), `TRIALS_PER_REPORT` (5). The figures are recomputed from the stored cooks, so
+changing the charcoal price re-prices the history too.
+
+Run the checks with `python test_solar.py`.

@@ -193,6 +193,62 @@
       money(c.this_kwh, 3) + " kWh = " + money(c.this_cook, 2) + " " + c.currency;
   }
 
+  /* ---------- pyranometer (solar intensity) ---------- */
+  function renderSolar(s, dev) {
+    var card = $("solarCard");
+    if (!card || !s) return;
+    card.dataset.level = s.level;
+    $("solarVal").textContent = s.w;
+    $("solarLevel").textContent = s.level;
+    $("solarSrc").textContent = s.source === "SENSOR" ? "live sensor" : s.source === "MANUAL" ? "test value" : "simulated sun";
+    $("solarBar").style.width = Math.min(100, s.w / 1200 * 100) + "%";
+    $("solarMsg").textContent = s.message;
+    document.querySelectorAll("[data-solar]").forEach(function (b) {
+      var on = b.dataset.solar === "auto" ? s.source !== "MANUAL" : (s.source === "MANUAL" && String(s.w) === b.dataset.solar);
+      b.classList.toggle("on", on);
+    });
+    if (dev) { $("devUrl").textContent = dev.url; $("devKey").textContent = dev.key; }
+  }
+
+  /* ---------- charcoal saved vs solar energy (report every 5 trials) ---------- */
+  function ccLine(parent, cls, text) {
+    var d = document.createElement("div");
+    if (cls) d.className = cls;
+    d.textContent = text;
+    parent.appendChild(d);
+    return d;
+  }
+
+  function renderCharcoal(c, st) {
+    if (!c || !$("ccSaved")) return;
+    var t = c.total, cur = c.currency;
+    $("ccSaved").textContent = money(t.saved, 0);
+    $("ccCur").textContent = cur + " charcoal saved so far";
+    $("ccBar").style.width = (c.progress / c.per_report * 100) + "%";
+    $("ccProgress").textContent = c.trials + " trial" + (c.trials === 1 ? "" : "s") + " done \u00b7 next report after " + c.to_next + " more";
+    $("ccKwh").textContent = money(t.kwh, 2);
+    $("ccSolarCost").textContent = money(t.solar_cost, 0);
+    $("ccKg").textContent = money(t.charcoal_kg, 2);
+    $("ccCharCost").textContent = money(t.charcoal_cost, 0);
+
+    var box = $("ccReport"), r = c.last_report;
+    box.textContent = "";
+    if (!r) {
+      box.textContent = "Finish " + c.per_report + " cooks to get the first charcoal-savings report.";
+    } else {
+      ccLine(box, "t", "\ud83c\udfc6 Report #" + r.number + " \u00b7 trials " + r.from + "\u2013" + r.to);
+      ccLine(box, "", "Solar energy used: " + money(r.kwh, 2) + " kWh (worth " + money(r.solar_cost, 0) + " " + cur + " at the REG tariff)");
+      ccLine(box, "", "Charcoal it replaces: " + money(r.charcoal_kg, 2) + " kg (" + money(r.charcoal_cost, 0) + " " + cur + ")");
+      ccLine(box, "s", "Charcoal cost saved: " + money(r.saved, 0) + " " + cur);
+    }
+    var rr = $("readyReport");
+    if (rr) {
+      rr.textContent = (st && st.ready && r && c.trials > 0 && c.trials % c.per_report === 0)
+        ? "\ud83c\udfc6 " + c.per_report + "-trial report ready: charcoal saved " + money(r.saved, 0) + " " + cur + " over the last " + c.per_report + " cooks."
+        : "";
+    }
+  }
+
   /* ---------- amount (kg) + plan ---------- */
   function renderAmount(st) {
     var q = $("qtyInput");
@@ -225,6 +281,8 @@
     lastState = st;
     renderCost(st.cost);
     renderAmount(st);
+    renderSolar(st.solar, st.device);
+    renderCharcoal(st.charcoal, st);
 
     $("temp").textContent = st.temperature.toFixed(1);
     $("energy").textContent = st.energy.toFixed(3);
@@ -302,6 +360,16 @@
   /* ---------- init ---------- */
   function init() {
     buildChips();
+
+    document.querySelectorAll("[data-solar]").forEach(function (b) {
+      b.addEventListener("click", function () { send("solar", b.dataset.solar); });
+    });
+    document.querySelectorAll("[data-copy]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var txt = $(b.dataset.copy).textContent;
+        if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { toast("\u2713 Copied"); });
+      });
+    });
 
     $("startBtn").addEventListener("click", function () { send("start"); });
     $("stopBtn").addEventListener("click", function () { send("stop"); });

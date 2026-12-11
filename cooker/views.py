@@ -14,12 +14,12 @@ from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.cache import never_cache
-from django.views.decorators.csrf import ensure_csrf_cookie
+from django.views.decorators.csrf import csrf_exempt, ensure_csrf_cookie
 from django.views.decorators.http import require_GET, require_POST
 
-from . import tariff
+from . import charcoal, tariff
 from .models import Cooker
-from .services import new_state, open_cooker
+from .services import new_state, open_cooker, open_cooker_by_key
 
 try:
     import qrcode
@@ -65,10 +65,23 @@ def _links(request, cooker):
     }
 
 
+def _device_info(request, cooker):
+    """Where the Arduino posts its readings, and the secret key it must send."""
+    host = request.get_host()
+    hostname, _, port = host.partition(":")
+    if hostname in ("localhost", "127.0.0.1", "[::1]"):
+        host = get_lan_ip() + (":" + port if port else "")
+    scheme = "https" if request.is_secure() else "http"
+    return {"url": "%s://%s%s" % (scheme, host, reverse("api_sensor", args=[cooker.pk])),
+            "key": cooker.device_key}
+
+
 def _payload(request, handle, **extra):
     handle.settle()                                   # book a cook that just ended before pricing
     data = handle.sim.snapshot()
     data["cost"] = tariff.live_summary(handle.obj, handle.sim)
+    data["charcoal"] = charcoal.summary(handle.obj.owner_id)
+    data["device"] = _device_info(request, handle.obj)
     data["links"] = _links(request, handle.obj)
     data["cooker"] = {"id": handle.obj.pk, "name": handle.obj.name}
     data["ok"] = True
@@ -264,6 +277,35 @@ def api_command(request, pk):
             return JsonResponse(_payload(request, h, ok=bool(ok), message=msg), status=200 if ok else 409)
     except Cooker.DoesNotExist:
         return _not_found()
+    except OperationalError:
+        return _busy()
+
+
+@csrf_exempt
+@require_POST
+@never_cache
+def api_sensor(request, pk):
+    """The pyranometer (Arduino / ESP32) posts {"solar": W/m2} here with header X-Device-Key."""
+    try:
+        data = json.loads(request.body or b"{}")
+    except (ValueError, UnicodeDecodeError):
+        data = None
+    if not isinstance(data, dict):
+        return JsonResponse({"ok": False, "error": "body must be a JSON object"}, status=400)
+    key = request.headers.get("X-Device-Key") or data.get("key") or ""
+    if not isinstance(key, str) or not key:
+        return JsonResponse({"ok": False, "error": "missing device key"}, status=401)
+    try:
+        with open_cooker_by_key(pk, key) as h:
+            try:
+                h.sim.feed_sensor(data.get("solar"))
+            except ValueError as exc:
+                return JsonResponse({"ok": False, "error": str(exc)}, status=400)
+            h.dirty = True
+            adv = h.sim.solar_advice()
+            return JsonResponse({"ok": True, "level": adv["level"], "state": h.sim.state, "solar": adv["w"]})
+    except Cooker.DoesNotExist:
+        return JsonResponse({"ok": False, "error": "wrong cooker or device key"}, status=401)
     except OperationalError:
         return _busy()
 

@@ -159,6 +159,14 @@ REG_TARIFF_LABEL = os.environ.get("REG_TARIFF_LABEL", "REG residential tariff (O
 BILLING_TIME_ZONE = os.environ.get("BILLING_TIME_ZONE", "Africa/Kigali")
 CURRENCY = "RWF"
 
+# --- Charcoal saved vs solar energy used (report every TRIALS_PER_REPORT finished cooks) ----------
+# PLACEHOLDER numbers: set the real charcoal price where you live. Heat of 1 kg of charcoal is about
+# 29 MJ = 8 kWh, but a traditional charcoal stove only puts ~10-20 % of it into the pot.
+CHARCOAL_PRICE_PER_KG = float(os.environ.get("CHARCOAL_PRICE_PER_KG", "500"))   # RWF per kg
+CHARCOAL_KWH_PER_KG = float(os.environ.get("CHARCOAL_KWH_PER_KG", "8"))
+CHARCOAL_STOVE_EFF = float(os.environ.get("CHARCOAL_STOVE_EFF", "0.15"))
+TRIALS_PER_REPORT = int(os.environ.get("TRIALS_PER_REPORT", "5"))
+
 LANGUAGE_CODE = "en-us"
 TIME_ZONE = "UTC"
 USE_I18N = False
