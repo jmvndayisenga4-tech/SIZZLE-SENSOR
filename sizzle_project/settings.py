@@ -179,13 +179,18 @@ def _database():
 
 DATABASES = {"default": _database()}
 
-if os.environ.get("RUN_MAIN") != "true":      # once, not again in the auto-reloader's second process
-    _db = DATABASES["default"]
-    print("Sizzle Sense database: %s%s" % (
-        ("PostgreSQL at %s (online)" % _db["HOST"]) if "postgresql" in _db["ENGINE"]
-        else ("SQLite file %s (local only: accounts made online are NOT here)" % _db["NAME"]),
-        ("  [settings read from .env]" if ENV_FILE_KEYS else "")))
+import sys
 
+if os.environ.get("RUN_MAIN") != "true" and not os.environ.get("VERCEL"):
+    _db = DATABASES["default"]
+    print(
+        "Sizzle Sense database: %s%s" % (
+            ("PostgreSQL at %s (online)" % _db["HOST"]) if "postgresql" in _db["ENGINE"]
+            else ("SQLite file %s (local only: accounts made online are NOT here)" % _db["NAME"]),
+            ("  [settings read from .env]" if ENV_FILE_KEYS else ""),
+        ),
+        file=sys.stderr,
+    )
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
