@@ -110,6 +110,7 @@ MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
@@ -126,6 +127,7 @@ TEMPLATES = [
         "DIRS": [],
         "APP_DIRS": True,
         "OPTIONS": {"context_processors": [
+            "django.template.context_processors.i18n",
             "django.template.context_processors.request",
             "django.contrib.auth.context_processors.auth",
             "django.contrib.messages.context_processors.messages",
@@ -249,9 +251,22 @@ CHARCOAL_KWH_PER_KG = float(os.environ.get("CHARCOAL_KWH_PER_KG", "8"))
 CHARCOAL_STOVE_EFF = float(os.environ.get("CHARCOAL_STOVE_EFF", "0.15"))
 TRIALS_PER_REPORT = int(os.environ.get("TRIALS_PER_REPORT", "5"))
 
-LANGUAGE_CODE = "en-us"
+import django.conf.locale  # noqa: E402
+
+django.conf.locale.LANG_INFO = dict(django.conf.locale.LANG_INFO, rw={
+    "bidi": False, "code": "rw", "name": "Kinyarwanda", "name_local": "Ikinyarwanda",
+})
+LANGUAGES = [("en", "English"), ("fr", "Français"), ("rw", "Kinyarwanda")]
+LANGUAGE_CODE = os.environ.get("DEFAULT_LANGUAGE", "en")
+if LANGUAGE_CODE not in dict(LANGUAGES):
+    raise RuntimeError("DEFAULT_LANGUAGE must be one of: en, fr, rw")
+LOCALE_PATHS = [BASE_DIR / "locale"]
+LANGUAGE_COOKIE_AGE = 60 * 60 * 24 * 365
+LANGUAGE_COOKIE_SAMESITE = "Lax"
+LANGUAGE_COOKIE_SECURE = not DEBUG and not DEV_SERVER
+
 TIME_ZONE = "UTC"
-USE_I18N = False
+USE_I18N = True
 USE_TZ = True
 
 STATIC_URL = "/static/"

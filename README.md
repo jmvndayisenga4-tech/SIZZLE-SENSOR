@@ -311,3 +311,27 @@ brackets): `CHARCOAL_PRICE_PER_KG` (500, **a placeholder: use your local price**
 changing the charcoal price re-prices the history too.
 
 Run the checks with `python test_solar.py` (sunlight advice, the solar-cell sensor + calibration, and the charcoal report), `python test_settings.py` and `python test_speed.py`.
+
+## Languages: English, French, Kinyarwanda
+
+A small **EN | FR | KINY** switch sits at the top of every page. The choice is kept in a cookie for a year. A visitor who has not chosen yet gets the language their browser asks for (a French or Kinyarwanda browser opens in that language); otherwise English. Set `DEFAULT_LANGUAGE=fr` (or `rw`) to change that fallback.
+
+- Translations live in `locale/fr/LC_MESSAGES/django.po` and `locale/rw/LC_MESSAGES/django.po`. The compiled `django.mo` files are included, so nothing needs installing to run the app.
+- The solar-cell advice, the sensor settings and the calibration messages are translated too. The API keeps its stable English codes (`state: "PREHEAT"`, `message: "started"`, `error: ...`) and adds translated display fields: `state_text`, `food_text`, `ready_reason_text`, `message_text`, `error_text`.
+- To change a wording: edit the `.po` file, then run `python manage.py compilemessages` (needs GNU gettext; on Windows install it from https://mlocati.github.io/articles/gettext-iconv-windows.html). After adding new text in code, run `python manage.py makemessages -l fr -l rw --no-location --no-wrap` first.
+- Django ships no Kinyarwanda catalogue, so the sign-in / password messages Django itself produces are translated in `locale/rw` too (listed at the bottom of `cooker/i18n.py`). The `/admin/` site stays English / French.
+- The Kinyarwanda was drafted by Claude and should be read through by a native speaker (terms worth checking: *itekesho* for "cooker", *ubwiteganyirize* for "reserve", *Bivanze* for "Semi").
+
+## Battery state-of-charge checker
+
+The **Battery charge** panel on the cooker page turns a battery voltage into a charge level and tells you whether it can cook the batch you planned.
+
+1. Measure the battery voltage (multimeter, INA219, or the battery display) and type it in. If the battery is charging or powering the cooker, also open "Charging or cooking while you measure?" and enter the current in amps (positive = discharging, negative = charging).
+2. The panel shows % charge, kWh in the battery, kWh usable above the safety reserve, kWh this cook needs from the battery, and a plain verdict (enough / partly covered by the battery, the panels must supply the rest / charge first).
+3. After a reading the estimate falls as the cooker uses energy. Charging by the panels is not counted, so measure again to refresh it.
+
+Defaults match the bill of materials (12 V, 80 Ah LiFePO4, 4 cells). Change them with environment variables: `BATTERY_CAPACITY_AH` (80), `BATTERY_NOMINAL_V` (12.8; use 25.6 for 8 cells), `BATTERY_RESERVE_PCT` (20), `INVERTER_EFFICIENCY` (0.90), `BATTERY_INTERNAL_OHM` (0.03). The voltage-to-charge table is `CURVE` in `cooker/battery.py`. LiFePO4 voltage is flat in the middle of its range, so treat the result as about ±10 %; calibrate the table with your battery's datasheet for better accuracy.
+
+API: `POST /c/<id>/api/command` with `{"command": "battery", "value": {"voltage": 13.2, "current": 0}}` (or just a number), and `{"command": "battery_clear"}`. The state JSON has a `battery` block.
+
+Tests: `python test_i18n_battery.py`.

@@ -15,9 +15,10 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt, ensure_csrf_cookie
+from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_POST
 
-from . import charcoal, tariff
+from . import charcoal, i18n, tariff
 from .models import Cooker
 from .services import new_state, open_cooker, open_cooker_by_key, open_cooker_readonly
 
@@ -62,7 +63,7 @@ def _find_lan_ip():
 def _links(request, cooker):
     """URLs for the QR code / 'open on phone' box (they open THIS cooker; the phone must log in)."""
     host = request.get_host()
-    hostname, _, port = host.partition(":")
+    hostname, _sep, port = host.partition(":")
     scheme = "https" if request.is_secure() else "http"
     public_host = host
     if hostname in ("localhost", "127.0.0.1", "[::1]"):
@@ -79,7 +80,7 @@ def _links(request, cooker):
 def _device_info(request, cooker):
     """Where the Arduino posts its readings, and the secret key it must send."""
     host = request.get_host()
-    hostname, _, port = host.partition(":")
+    hostname, _sep, port = host.partition(":")
     if hostname in ("localhost", "127.0.0.1", "[::1]"):
         host = get_lan_ip() + (":" + port if port else "")
     scheme = "https" if request.is_secure() else "http"
@@ -97,7 +98,19 @@ def _payload(request, handle, **extra):
     data["cooker"] = {"id": handle.obj.pk, "name": handle.obj.name}
     data["ok"] = True
     data.update(extra)
+    # stable English codes stay as they are; these are the same things in the active language
+    data["state_text"] = i18n.state_names().get(data["state"], data["state"])
+    data["food_text"] = i18n.food_name(data["food"])
+    data["ready_reason_text"] = i18n.reason_text(data.get("ready_reason"))
+    data["solar"]["message_text"] = i18n.solar_message(data["solar"])
+    if extra.get("message") is not None:
+        data["message_text"] = i18n.command_message(extra["message"])
     return data
+
+
+def _err(error, status, **kw):
+    """JSON error: ``error`` is the stable English text, ``error_text`` the same in the active language."""
+    return JsonResponse({"ok": False, "error": error, "error_text": i18n.error_text(error), **kw}, status=status)
 
 
 def api_login_required(view):
@@ -106,18 +119,20 @@ def api_login_required(view):
     @functools.wraps(view)
     def wrapper(request, *args, **kwargs):
         if not request.user.is_authenticated:
-            return JsonResponse({"ok": False, "error": "login required"}, status=401)
+            return _err("login required", 401)
         return view(request, *args, **kwargs)
 
     return wrapper
 
 
 def _busy():
-    return JsonResponse({"ok": False, "error": "server busy, retrying"}, status=503, headers={"Retry-After": "1"})
+    resp = _err("server busy, retrying", 503)
+    resp["Retry-After"] = "1"
+    return resp
 
 
 def _not_found():
-    return JsonResponse({"ok": False, "error": "cooker not found"}, status=404)
+    return _err("cooker not found", 404)
 
 
 # --------------------------------------------------------------------------
@@ -125,7 +140,7 @@ def _not_found():
 # --------------------------------------------------------------------------
 def signup(request):
     if not settings.ALLOW_SIGNUP:
-        raise Http404("Sign-up is closed")
+        raise Http404(_("Sign-up is closed"))
     if request.user.is_authenticated:
         return redirect("home")
     form = UserCreationForm(request.POST or None)
@@ -157,8 +172,9 @@ def home(request):
             snap = h.sim.snapshot()
         rows.append({
             "cooker": c, "state": snap["state"], "temp": snap["temperature"],
-            "icon": snap["food_icon"], "food": snap["food_label"], "pct": snap["energy_pct"],
-            "ready": snap["ready"],
+            "icon": snap["food_icon"], "food": i18n.food_name(snap["food"]), "pct": snap["energy_pct"],
+            "ready": snap["ready"], "state_text": i18n.state_names().get(snap["state"], snap["state"]),
+            "battery": snap["battery"],
         })
     limit = settings.MAX_COOKERS_PER_USER
     pending = _pending_users() if request.user.is_staff else []
@@ -182,7 +198,7 @@ def user_approve(request, pk):
     u = get_object_or_404(get_user_model(), pk=pk, is_active=False, is_staff=False, is_superuser=False)
     u.is_active = True
     u.save(update_fields=["is_active"])
-    messages.success(request, "%s was approved and can now sign in." % u.get_username())
+    messages.success(request, _("%(name)s was approved and can now sign in.") % {"name": u.get_username()})
     return redirect("home")
 
 
@@ -194,7 +210,7 @@ def user_reject(request, pk):
     u = get_object_or_404(get_user_model(), pk=pk, is_active=False, is_staff=False, is_superuser=False)
     name = u.get_username()
     u.delete()          # also removes that user's cookers
-    messages.success(request, "%s was rejected and removed." % name)
+    messages.success(request, _("%(name)s was rejected and removed.") % {"name": name})
     return redirect("home")
 
 
@@ -204,14 +220,16 @@ def user_reject(request, pk):
 def cooker_page(request, pk):
     cooker = get_object_or_404(Cooker, pk=pk, owner=request.user)
     from .simulator import ENERGY_CAP_KWH
-    return render(request, "cooker/dashboard.html", {"cooker": cooker, "energy_cap": ENERGY_CAP_KWH})
+    return render(request, "cooker/dashboard.html", {
+        "cooker": cooker, "energy_cap": ENERGY_CAP_KWH, "js_i18n": i18n.js_strings(),
+    })
 
 
 @login_required
 @require_POST
 def cooker_create(request):
     if Cooker.objects.filter(owner=request.user).count() >= settings.MAX_COOKERS_PER_USER:
-        messages.error(request, "You can have up to %d cookers." % settings.MAX_COOKERS_PER_USER)
+        messages.error(request, _("You can have up to %(n)d cookers.") % {"n": settings.MAX_COOKERS_PER_USER})
         return redirect("home")
     name = (request.POST.get("name") or "").strip()[:60] or "My cooker"
     c = Cooker.objects.create(owner=request.user, name=name, state_data=new_state())
@@ -268,11 +286,11 @@ def api_command(request, pk):
     except (ValueError, UnicodeDecodeError):
         data = None
     if not isinstance(data, dict):
-        return JsonResponse({"ok": False, "error": "body must be a JSON object"}, status=400)
+        return _err("body must be a JSON object", 400)
 
     command = data.get("command")
     if not isinstance(command, str) or not command.strip():
-        return JsonResponse({"ok": False, "error": "missing 'command'"}, status=400)
+        return _err("missing 'command'", 400)
 
     try:
         with open_cooker(request.user, pk) as h:
@@ -285,7 +303,7 @@ def api_command(request, pk):
             except Exception as exc:  # never crash on a bad command
                 error, status = "internal error: %s" % exc, 500
             if error is not None:
-                return JsonResponse({"ok": False, "error": error}, status=status)
+                return _err(error, status)
             return JsonResponse(_payload(request, h, ok=bool(ok), message=msg), status=200 if ok else 409)
     except Cooker.DoesNotExist:
         return _not_found()
@@ -306,22 +324,22 @@ def api_sensor(request, pk):
     except (ValueError, UnicodeDecodeError):
         data = None
     if not isinstance(data, dict):
-        return JsonResponse({"ok": False, "error": "body must be a JSON object"}, status=400)
+        return _err("body must be a JSON object", 400)
     key = request.headers.get("X-Device-Key") or data.get("key") or ""
     if not isinstance(key, str) or not key:
-        return JsonResponse({"ok": False, "error": "missing device key"}, status=401)
+        return _err("missing device key", 401)
     try:
         with open_cooker_by_key(pk, key) as h:
             try:
                 h.sim.feed_sensor(data.get("solar"), mv=data.get("mv"))
             except ValueError as exc:
-                return JsonResponse({"ok": False, "error": str(exc)}, status=400)
+                return _err(str(exc), 400)
             h.dirty = True
             adv = h.sim.solar_advice()
             return JsonResponse({"ok": True, "level": adv["level"], "state": h.sim.state, "solar": adv["w"],
                                  "mv": adv["mv"], "factor": adv["factor"]})
     except Cooker.DoesNotExist:
-        return JsonResponse({"ok": False, "error": "wrong cooker or device key"}, status=401)
+        return _err("wrong cooker or device key", 401)
     except OperationalError:
         return _busy()
 

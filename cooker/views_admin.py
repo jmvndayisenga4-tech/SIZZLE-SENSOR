@@ -17,6 +17,7 @@ from django.db.models import Count, Q
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_POST
 
 from . import tariff
@@ -58,7 +59,7 @@ def _can_manage(actor, target):
 def _target(request, pk):
     target = get_object_or_404(User, pk=pk)
     if not _can_manage(request.user, target):
-        messages.error(request, "You cannot change %s." % target.get_username())
+        messages.error(request, _("You cannot change %(name)s.") % {"name": target.get_username()})
         return None
     return target
 
@@ -123,7 +124,7 @@ def user_approve(request, pk):
     if u:
         u.is_active = True
         u.save(update_fields=["is_active"])
-        messages.success(request, "%s can now sign in." % u.get_username())
+        messages.success(request, _("%(name)s can now sign in.") % {"name": u.get_username()})
     return _back(request)
 
 
@@ -134,7 +135,7 @@ def user_disable(request, pk):
     if u:
         u.is_active = False
         u.save(update_fields=["is_active"])
-        messages.success(request, "%s was disabled." % u.get_username())
+        messages.success(request, _("%(name)s was disabled.") % {"name": u.get_username()})
     return _back(request)
 
 
@@ -145,7 +146,7 @@ def user_delete(request, pk):
     if u:
         name = u.get_username()
         u.delete()          # also removes that user's cookers
-        messages.success(request, "%s and their cookers were deleted." % name)
+        messages.success(request, _("%(name)s and their cookers were deleted.") % {"name": name})
     return _back(request)
 
 
@@ -157,11 +158,14 @@ def user_toggle_staff(request, pk):
     u = _target(request, pk)
     if u:
         if u.is_superuser:
-            messages.error(request, "Superuser rights are managed in Django admin.")
+            messages.error(request, _("Superuser rights are managed in Django admin."))
         else:
             u.is_staff = not u.is_staff
             u.save(update_fields=["is_staff"])
-            messages.success(request, "%s is %s." % (u.get_username(), "now an admin" if u.is_staff else "no longer an admin"))
+            if u.is_staff:
+                messages.success(request, _("%(name)s is now an admin.") % {"name": u.get_username()})
+            else:
+                messages.success(request, _("%(name)s is no longer an admin.") % {"name": u.get_username()})
     return _back(request)
 
 
@@ -178,7 +182,7 @@ def user_set_password(request, pk):
         else:
             u.set_password(pw)
             u.save(update_fields=["password"])
-            messages.success(request, "Password updated for %s." % u.get_username())
+            messages.success(request, _("Password updated for %(name)s.") % {"name": u.get_username()})
     return _back(request)
 
 
@@ -191,7 +195,7 @@ def cooker_reset(request, pk):
     c = get_object_or_404(Cooker, pk=pk)
     c.state_data = new_state()
     c.save(update_fields=["state_data", "updated_at"])
-    messages.success(request, "%s was reset." % c.name)
+    messages.success(request, _("%(name)s was reset.") % {"name": c.name})
     return _back(request, "cookers")
 
 
@@ -201,5 +205,5 @@ def cooker_delete(request, pk):
     c = get_object_or_404(Cooker, pk=pk)
     name = c.name
     c.delete()
-    messages.success(request, "%s was deleted." % name)
+    messages.success(request, _("%(name)s was deleted.") % {"name": name})
     return _back(request, "cookers")

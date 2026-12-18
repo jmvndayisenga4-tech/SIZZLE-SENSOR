@@ -19,13 +19,30 @@
 
   var $ = function (id) { return document.getElementById(id); };
 
-  var FOODS = {
-    beans:   { label: "Beans",   icon: "🫘" },
-    maize:   { label: "Maize",   icon: "🌽" },
-    cassava: { label: "Cassava", icon: "🍠" },
-    rice:    { label: "Rice",    icon: "🍚" },
-    potato:  { label: "Potato",  icon: "🥔" }
-  };
+  /* ---------- language (EN / FR / KINY): strings come from the server as JSON ---------- */
+  var I18N = { lang: "en", s: {} };
+  try { I18N = JSON.parse($("i18n-data").textContent); } catch (e) { /* the keys are shown as they are */ }
+  var LANG = I18N.lang || "en";
+  var S = I18N.s || {};
+
+  function fill(str, p) {
+    return String(str).replace(/%\((\w+)\)s/g, function (m, k) {
+      return p && p[k] !== undefined && p[k] !== null ? p[k] : "";
+    }).replace(/%%/g, "%");
+  }
+  function t(key, p) { return fill(S[key] !== undefined ? S[key] : key, p); }
+  /* plural: French counts 0 and 1 as singular, English and Kinyarwanda only 1 */
+  function tn(key, n, p) {
+    var one = LANG.indexOf("fr") === 0 ? n < 2 : n === 1;
+    return t(key + (one ? "_one" : "_other"), p);
+  }
+  function foodLabel(k) { return (S.foods && S.foods[k]) || k; }
+  function modeLabel(m) { return (S.modes && S.modes[m]) || m; }
+  window.SS = { t: t, tn: tn, lang: LANG, food: foodLabel, mode: modeLabel,
+                modeHint: function (m) { return (S.mode_hints && S.mode_hints[m]) || ""; } };
+
+  var FOOD_KEYS = ["beans", "maize", "cassava", "rice", "potato"];
+  var FOOD_ICONS = { beans: "🫘", maize: "🌽", cassava: "🍠", rice: "🍚", potato: "🥔" };
   var MODES = ["AUTO", "MANUAL", "SEMI"];
 
   /* Bootstrap and Chart.js are served from /static/cooker/vendor/. If one still fails to load (blocked,
@@ -41,7 +58,7 @@
     }
   };
   var readyModal = HAS_BS ? new bootstrap.Modal($("readyModal")) : {
-    show: function () { toast("\u2705 Cooking is done"); },
+    show: function () { toast("\u2705 " + t("cook_done")); },
     hide: function () {}
   };
 
@@ -60,17 +77,18 @@
   /* ---------- build chips ---------- */
   function buildChips() {
     var fr = $("foodRow");
-    Object.keys(FOODS).forEach(function (k) {
+    FOOD_KEYS.forEach(function (k) {
       var b = document.createElement("button");
       b.className = "chip"; b.dataset.food = k;
-      b.innerHTML = '<span class="ic">' + FOODS[k].icon + "</span>" + FOODS[k].label;
+      b.innerHTML = '<span class="ic">' + FOOD_ICONS[k] + "</span>";
+      b.appendChild(document.createTextNode(foodLabel(k)));
       b.addEventListener("click", function () { send("food", k); });
       fr.appendChild(b);
     });
     var mr = $("modeRow");
     MODES.forEach(function (m) {
       var b = document.createElement("button");
-      b.className = "chip"; b.dataset.mode = m; b.textContent = m;
+      b.className = "chip"; b.dataset.mode = m; b.textContent = modeLabel(m);
       b.addEventListener("click", function () { send("mode", m); });
       mr.appendChild(b);
     });
@@ -100,7 +118,7 @@
         b.classList.toggle("active", Math.abs(parseFloat(b.dataset.kg) - Number(value)) < 0.005);
       });
     } else if (cmd === "pressure") {
-      $("pressureTxt").textContent = value ? "on" : "off";
+      $("pressureTxt").textContent = value ? t("on") : t("off");
     }
   }
 
@@ -134,12 +152,12 @@
       if (r.status === 401) { location.reload(); }   // session expired -> login page
       return r.json().then(function (j) { return { ok: r.ok, j: j }; });
     }).then(function (res) {
-      if (!res.ok || res.j.ok === false) throw new Error(res.j.error || "request failed");
-      toast("✓ " + (res.j.message || cmd));
+      if (!res.ok || res.j.ok === false) throw new Error(res.j.error_text || res.j.message_text || res.j.error || t("request_failed"));
+      toast("✓ " + (res.j.message_text || res.j.message || cmd));
       lastCmdDone = Date.now();
       if (res.j.state && queue.length === 0) render(res.j);   // while more presses wait, keep showing the user's choice
     }).catch(function (e) {
-      toast("⚠ " + (e && e.name === "AbortError" ? "The server took too long, please try again" : e.message), true);
+      toast("⚠ " + (e && e.name === "AbortError" ? t("too_slow") : e.message), true);
       queue.length = 0; needSync = true;
     }).then(function () {
       clearTimeout(timer); inflight = false; flight = null; markSaving();
@@ -201,21 +219,21 @@
 
   /* ---------- cost (REG tariff) ---------- */
   function money(v, d) {
-    return Number(v).toLocaleString(undefined, { minimumFractionDigits: d, maximumFractionDigits: d });
+    return Number(v).toLocaleString(LANG, { minimumFractionDigits: d, maximumFractionDigits: d });
   }
 
   function renderCost(c) {
     if (!c || !$("costNow")) return;
     $("costNow").textContent = money(c.this_cook, 2);
-    $("costCur").textContent = c.currency + (c.live ? " so far this cook" : " last cook");
+    $("costCur").textContent = t(c.live ? "cost_live" : "cost_last", { cur: c.currency });
     $("costRate").textContent = money(c.rate, c.rate % 1 ? 2 : 0);
     $("costRateUnit").textContent = c.currency + "/kWh";
     $("monthName").textContent = c.month_name;
     $("monthKwh").textContent = money(c.month_kwh, 2);
     $("monthCost").textContent = money(c.month_cost, 0);
-    var hint = "Block " + c.block + " (" + c.block_label + ")";
-    if (c.block_left !== null) hint += " · " + money(c.block_left, 1) + " kWh left at this rate";
-    hint += " · " + (c.vat_percent ? "incl. " + c.vat_percent + "% VAT" : "excl. VAT") + " · " + c.tariff_label;
+    var hint = t("cost_block", { n: c.block, label: c.block_label });
+    if (c.block_left !== null) hint += " · " + t("cost_left", { kwh: money(c.block_left, 1) });
+    hint += " · " + (c.vat_percent ? t("vat_incl", { pct: c.vat_percent }) : t("vat_excl")) + " · " + c.tariff_label;
     $("costHint").textContent = hint;
 
     var list = $("recentList");
@@ -223,7 +241,7 @@
     if (!c.recent.length) {
       var none = document.createElement("div");
       none.className = "recent-row";
-      none.textContent = "No finished cooks yet.";
+      none.textContent = t("no_cooks");
       list.appendChild(none);
     }
     c.recent.forEach(function (r) {
@@ -231,12 +249,12 @@
       row.className = "recent-row";
       var left = document.createElement("span");
       var when = new Date(r.ended_at * 1000);
-      left.textContent = (r.food ? r.food.charAt(0).toUpperCase() + r.food.slice(1) : "Cook") + " ";
+      left.textContent = (r.food ? foodLabel(r.food) : t("cook")) + " ";
       var sm = document.createElement("small");
-      sm.textContent = when.toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) +
+      sm.textContent = when.toLocaleString(LANG, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) +
         (r.kg ? " · " + money(r.kg, 2) + " kg" : "") +
         (r.cost_per_kg ? " · " + money(r.cost_per_kg, 0) + " " + c.currency + "/kg" : "") +
-        (r.reason ? " · " + r.reason : "");
+        (r.reason ? " · " + (r.reason_text || r.reason) : "");
       left.appendChild(sm);
       var kwh = document.createElement("span");
       kwh.textContent = money(r.kwh, 3) + " kWh";
@@ -246,8 +264,10 @@
       list.appendChild(row);
     });
     var rc = $("readyCost");
-    if (rc) rc.textContent = "This cook: " + (c.recent.length && c.recent[0].kg ? money(c.recent[0].kg, 2) + " kg, " : "") +
-      money(c.this_kwh, 3) + " kWh = " + money(c.this_cook, 2) + " " + c.currency;
+    if (rc) {
+      var rk = c.recent.length && c.recent[0].kg ? c.recent[0].kg : 0;
+      rc.textContent = t(rk ? "ready_cost_kg" : "ready_cost", { kg: money(rk, 2), kwh: money(c.this_kwh, 3), cost: money(c.this_cook, 2), cur: c.currency });
+    }
   }
 
   /* ---------- solar-cell sensor (solar intensity) ---------- */
@@ -257,11 +277,11 @@
     card.dataset.level = s.level;
     var none = s.source === "NONE";                      // nothing connected: show no number at all
     $("solarVal").textContent = none ? "--" : s.w;
-    $("solarLevel").textContent = none ? "NO SENSOR" : s.level;
-    $("solarSrc").textContent = s.source === "SENSOR" ? "solar cell (live)" : s.source === "MANUAL" ? "test value" :
-      s.source === "SIM" ? "simulated sun" : "no sensor";
+    var lv = S.solar_levels || {}, sr = S.solar_src || {};
+    $("solarLevel").textContent = none ? (lv.NONE || "NO SENSOR") : (lv[s.level] || s.level);
+    $("solarSrc").textContent = sr[s.source] || sr.NONE || "no sensor";
     $("solarBar").style.width = none ? "0%" : Math.min(100, s.w / 1200 * 100) + "%";
-    $("solarMsg").textContent = s.message;
+    $("solarMsg").textContent = s.message_text || s.message;
     document.querySelectorAll("[data-solar]").forEach(function (b) {
       var on = b.dataset.solar === "auto" ? s.source !== "MANUAL" : (s.source === "MANUAL" && String(s.w) === b.dataset.solar);
       b.classList.toggle("on", on);
@@ -270,7 +290,7 @@
     if ($("cellMv")) {
       $("cellMv").textContent = s.mv === null || s.mv === undefined ? "--" : s.mv;
       $("cellFactor").textContent = s.factor;
-      $("cellCal").textContent = s.calibrated ? "calibrated for this cell" : "default factor";
+      $("cellCal").textContent = s.calibrated ? t("cell_cal") : t("cell_default");
     }
   }
 
@@ -285,32 +305,104 @@
 
   function renderCharcoal(c, st) {
     if (!c || !$("ccSaved")) return;
-    var t = c.total, cur = c.currency;
-    $("ccSaved").textContent = money(t.saved, 0);
-    $("ccCur").textContent = cur + " charcoal saved so far";
+    var tot = c.total, cur = c.currency;
+    $("ccSaved").textContent = money(tot.saved, 0);
+    $("ccCur").textContent = t("cc_saved_cur", { cur: cur });
     $("ccBar").style.width = (c.progress / c.per_report * 100) + "%";
-    $("ccProgress").textContent = c.trials + " trial" + (c.trials === 1 ? "" : "s") + " done \u00b7 next report after " + c.to_next + " more";
-    $("ccKwh").textContent = money(t.kwh, 2);
-    $("ccSolarCost").textContent = money(t.solar_cost, 0);
-    $("ccKg").textContent = money(t.charcoal_kg, 2);
-    $("ccCharCost").textContent = money(t.charcoal_cost, 0);
+    $("ccProgress").textContent = tn("cc_trials", c.trials, { n: c.trials, next: c.to_next });
+    $("ccKwh").textContent = money(tot.kwh, 2);
+    $("ccSolarCost").textContent = money(tot.solar_cost, 0);
+    $("ccKg").textContent = money(tot.charcoal_kg, 2);
+    $("ccCharCost").textContent = money(tot.charcoal_cost, 0);
 
     var box = $("ccReport"), r = c.last_report;
     box.textContent = "";
     if (!r) {
-      box.textContent = "Finish " + c.per_report + " cooks to get the first charcoal-savings report.";
+      box.textContent = t("cc_first", { n: c.per_report });
     } else {
-      ccLine(box, "t", "\ud83c\udfc6 Report #" + r.number + " \u00b7 trials " + r.from + "\u2013" + r.to);
-      ccLine(box, "", "Solar energy used: " + money(r.kwh, 2) + " kWh (worth " + money(r.solar_cost, 0) + " " + cur + " at the REG tariff)");
-      ccLine(box, "", "Charcoal it replaces: " + money(r.charcoal_kg, 2) + " kg (" + money(r.charcoal_cost, 0) + " " + cur + ")");
-      ccLine(box, "s", "Charcoal cost saved: " + money(r.saved, 0) + " " + cur);
+      ccLine(box, "t", t("cc_title", { n: r.number, from: r.from, to: r.to }));
+      ccLine(box, "", t("cc_solar", { kwh: money(r.kwh, 2), cost: money(r.solar_cost, 0), cur: cur }));
+      ccLine(box, "", t("cc_char", { kg: money(r.charcoal_kg, 2), cost: money(r.charcoal_cost, 0), cur: cur }));
+      ccLine(box, "s", t("cc_saved", { cost: money(r.saved, 0), cur: cur }));
     }
     var rr = $("readyReport");
     if (rr) {
       rr.textContent = (st && st.ready && r && c.trials > 0 && c.trials % c.per_report === 0)
-        ? "\ud83c\udfc6 " + c.per_report + "-trial report ready: charcoal saved " + money(r.saved, 0) + " " + cur + " over the last " + c.per_report + " cooks."
+        ? t("cc_ready", { n: c.per_report, cost: money(r.saved, 0), cur: cur })
         : "";
     }
+  }
+
+  /* ---------- battery state of charge ---------- */
+  function renderBattery(b) {
+    if (!b || !$("battPanel")) return;
+    var verdict = $("battVerdict"), badge = $("battBadge"), vin = $("battV");
+    vin.min = b.v_min; vin.max = b.v_max;
+    $("battCapTxt").textContent = t("batt_of", { cap: money(b.capacity_kwh, 2) });
+    $("battClear").hidden = !b.has_reading;
+
+    if (!b.has_reading) {
+      $("battBody").hidden = true;
+      badge.hidden = true;
+      verdict.className = "none";
+      verdict.textContent = t("batt_none");
+      return;
+    }
+
+    var status = b.status, plan = b.plan;
+    $("battBody").hidden = false;
+    badge.hidden = false;
+    badge.className = "batt-badge s-" + status;
+    badge.textContent = (S.batt_status && S.batt_status[status]) || status;
+
+    $("battSoc").textContent = Math.round(b.soc);
+    $("battFill").className = "fill s-" + status;
+    $("battFill").style.width = b.soc + "%";
+    $("battGauge").setAttribute("aria-valuenow", Math.round(b.soc));
+    $("battReserve").style.left = b.reserve_pct + "%";
+    var rt = $("battReserveTxt");
+    rt.textContent = t("batt_reserve", { reserve: Math.round(b.reserve_pct) });
+    rt.style.left = b.reserve_pct + "%";
+    rt.style.transform = "translateX(-50%)";
+
+    var time = new Date(b.reading_at * 1000).toLocaleTimeString(LANG, { hour: "2-digit", minute: "2-digit" });
+    var hint = t("batt_reading", { v: money(b.voltage, 2), time: time, soc: Math.round(b.reading_soc) });
+    if (b.current) hint += t("batt_current", { a: money(b.current, 1) });
+    if (b.used_since_kwh > 0.0005) hint += " " + t("batt_used", { kwh: money(b.used_since_kwh, 2) });
+    if (b.old) hint += " " + t("batt_old");
+    $("battSocHint").textContent = hint;
+
+    $("battStored").textContent = money(b.stored_kwh, 2);
+    $("battUsableLbl").textContent = t("batt_usable", { reserve: Math.round(b.reserve_pct) });
+    $("battUsable").textContent = money(b.usable_kwh, 2);
+    $("battNeedLbl").textContent = t(plan.cooking ? "batt_need_now" : "batt_need");
+    $("battNeed").textContent = money(plan.need_kwh, 2);
+
+    var cls = "", text;
+    var p = { need: money(plan.need_kwh, 2), usable: money(b.usable_kwh, 2), pct: Math.round(plan.covers_pct),
+              n: plan.full_cooks_left, reserve: Math.round(b.reserve_pct) };
+    if (status === "CRITICAL") {
+      cls = "bad"; text = t("batt_critical", p);
+    } else if (b.usable_kwh <= 0.0005) {
+      cls = "bad"; text = t("batt_empty", p);
+    } else if (!plan.enough) {
+      cls = "warn"; text = t(plan.cooking ? "batt_part_now" : "batt_part", p);
+    } else {
+      text = t(plan.cooking ? "batt_enough_now" : "batt_enough", p);
+    }
+    if (status === "LOW" && cls !== "bad") { cls = cls || "warn"; text += " " + t("batt_low"); }
+    verdict.className = cls;
+    verdict.textContent = text;
+  }
+
+  function checkBattery() {
+    var num = function (id) { return parseFloat(String($(id).value).replace(",", ".")); };
+    var v = num("battV"), a = num("battA");
+    var b = lastState && lastState.battery;
+    var lo = b ? b.v_min : 8, hi = b ? b.v_max : 16.5;
+    if (!isFinite(v)) { toast("⚠ " + t("batt_enter"), true); return; }
+    if (v < lo || v > hi) { toast("⚠ " + t("batt_range", { lo: money(lo, 1), hi: money(hi, 1) }), true); return; }
+    send("battery", { voltage: v, current: isFinite(a) ? a : 0 });
   }
 
   /* ---------- amount (kg) presets: one tap per family-size amount ---------- */
@@ -318,14 +410,17 @@
   function buildPresets(f, kg, cooking) {
     var box = $("qtyPresets");
     if (!box || !f || !f.kg_options) return;
-    var key = f.label + "|" + f.kg_options.join(",") + "|" + (cooking ? 1 : 0);
+    var key = LANG + "|" + f.label + "|" + f.kg_options.join(",") + "|" + (cooking ? 1 : 0);
     if (key !== presetKey) {                       // rebuild only when the food (or cooking state) changes
       presetKey = key;
       box.innerHTML = "";
       f.kg_options.forEach(function (v) {
         var b = document.createElement("button");
         b.type = "button"; b.dataset.kg = v; b.disabled = !!cooking;
-        b.innerHTML = v + " kg" + (v === f.default_kg ? "<small>5\u20136 people</small>" : "<small>&nbsp;</small>");
+        b.textContent = v + " kg";
+        var sm = document.createElement("small");
+        if (v === f.default_kg) sm.textContent = t("people"); else sm.innerHTML = "&nbsp;";
+        b.appendChild(sm);
         b.addEventListener("click", function () { send("quantity", v); });
         box.appendChild(b);
       });
@@ -348,18 +443,16 @@
     $("qtyBtn").disabled = cooking;
     var c = st.cost, f = st.foods && st.foods[st.food];
     if (!c) return;
-    var line = (f ? f.label + ", " : "") + Number(st.quantity_kg).toFixed(2) + " kg: ";
-    var line2 = Math.round(st.plan_minutes) + " min, add " + money(st.water_litres, 2) + " L water.";
-    var pl = $("planLine");
+    var pl = $("planLine"), fname = foodLabel(st.food), kgTxt = Number(st.quantity_kg).toFixed(2);
+    var line;
     if (st.over_cap) {
-      line += "needs about " + money(st.energy_budget, 2) + " kWh, more than the " + money(st.energy_cap, 2) +
-        " kWh cap. The cooker would stop at the cap (about " + Math.round(st.cap_fraction * 100) +
-        "% cooked, up to " + money(c.plan_cost, 0) + " " + c.currency + "). Cook it in " + st.batches_needed +
-        " batches of up to " + f.max_kg.toFixed(2) + " kg instead.";
+      line = t("plan_over", { food: fname, kg: kgTxt, need: money(st.energy_budget, 2), cap: money(st.energy_cap, 2),
+        pct: Math.round(st.cap_fraction * 100), cost: money(c.plan_cost, 0), cur: c.currency,
+        batches: st.batches_needed, max: f.max_kg.toFixed(2) });
     } else {
-      line += "about " + money(st.energy_budget, 2) + " kWh, " + money(c.plan_cost, 0) + " " + c.currency;
-      if (c.plan_cost_per_kg) line += " (" + money(c.plan_cost_per_kg, 0) + " " + c.currency + "/kg)";
-      line += ", " + line2;
+      line = t("plan_ok", { food: fname, kg: kgTxt, kwh: money(st.energy_budget, 2), cost: money(c.plan_cost, 0), cur: c.currency,
+        perkg: c.plan_cost_per_kg ? t("plan_perkg", { v: money(c.plan_cost_per_kg, 0), cur: c.currency }) : "",
+        min: Math.round(st.plan_minutes), water: money(st.water_litres, 2) });
     }
     pl.textContent = line;
     pl.classList.toggle("warn", !!st.over_cap);
@@ -371,6 +464,7 @@
     renderCost(st.cost);
     renderAmount(st);
     renderSolar(st.solar, st.device);
+    renderBattery(st.battery);
     renderCharcoal(st.charcoal, st);
 
     $("temp").textContent = st.temperature.toFixed(1);
@@ -384,14 +478,15 @@
     $("progBar").style.width = (st.progress * 100) + "%";
 
     var sb = $("stateBadge");
-    sb.textContent = st.state;
+    sb.textContent = st.state_text || st.state;
+    sb.dataset.state = st.state;
     sb.className = "badge rounded-pill state-badge st-" + st.state;
-    $("modeBadge").textContent = st.mode;
+    $("modeBadge").textContent = modeLabel(st.mode);
 
     document.querySelectorAll("[data-food]").forEach(function (c) { c.classList.toggle("on", c.dataset.food === st.food); });
     document.querySelectorAll("[data-mode]").forEach(function (c) { c.classList.toggle("on", c.dataset.mode === st.mode); });
 
-    $("pressureTxt").textContent = st.pressure ? "on" : "off";
+    $("pressureTxt").textContent = st.pressure ? t("on") : t("off");
     $("pressureBtn").classList.toggle("on", !!st.pressure);
 
     // sliders follow the server unless the user is dragging one
@@ -422,7 +517,7 @@
     if (st.ready && !readyShown) {
       readyShown = true;
       var r = st.ready_reason;
-      $("readyReason").textContent = r ? r.charAt(0).toUpperCase() + r.slice(1) + "." : "Cook complete.";
+      $("readyReason").textContent = st.ready_reason_text || (r ? r.charAt(0).toUpperCase() + r.slice(1) : t("ready_default"));
       readyModal.show();
       if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
     }
@@ -432,7 +527,7 @@
   /* ---------- polling ---------- */
   function setOnline(on) {
     $("netDot").className = "bi bi-circle-fill me-1 " + (on ? "text-success" : "text-danger");
-    $("netTxt").textContent = on ? "live" : "offline";
+    $("netTxt").textContent = on ? t("live") : t("offline");
   }
 
   /* One poll at a time: the next one is scheduled only after the previous answer arrived, and never sooner
@@ -473,7 +568,7 @@
     if ($("calBtn")) {
       var doCal = function () {
         var v = $("calRef").value.trim();
-        if (!v) { toast("\u26a0 Type the true sunlight in W/m\u00b2 first", true); return; }
+        if (!v) { toast("\u26a0 " + t("cal_type"), true); return; }
         send("solar_cal", v);
       };
       $("calBtn").addEventListener("click", doCal);
@@ -483,9 +578,12 @@
     document.querySelectorAll("[data-copy]").forEach(function (b) {
       b.addEventListener("click", function () {
         var txt = $(b.dataset.copy).textContent;
-        if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { toast("\u2713 Copied"); });
+        if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { toast("\u2713 " + t("copied")); });
       });
     });
+
+    $("battForm").addEventListener("submit", function (e) { e.preventDefault(); checkBattery(); });
+    $("battClear").addEventListener("click", function () { send("battery_clear"); });
 
     $("startBtn").addEventListener("click", function () { send("start"); });
     $("stopBtn").addEventListener("click", function () { send("stop"); });
@@ -504,7 +602,7 @@
 
     function setAmount() {
       var q = $("qtyInput"), v = parseFloat(String(q.value).replace(",", "."));
-      if (!isFinite(v) || v < 0.05 || v > 100) { toast("⚠ Enter an amount from 0.05 to 100 kg", true); return; }
+      if (!isFinite(v) || v < 0.05 || v > 100) { toast("⚠ " + t("amount_range"), true); return; }
       send("quantity", v);
     }
     $("qtyBtn").addEventListener("click", setAmount);

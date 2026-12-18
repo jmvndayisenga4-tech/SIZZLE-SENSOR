@@ -23,7 +23,9 @@ from django.core.cache import cache
 from django.db import transaction
 from django.db.models import Sum
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
+from .i18n import month_year, reason_text
 from .models import CookSession
 
 
@@ -102,8 +104,8 @@ def block_label(index):
     for i, (upto, _rate) in enumerate(bl):
         if i + 1 == index:
             if upto is None:
-                return "above %g kWh" % lo
-            return "%g-%g kWh" % (lo, upto)
+                return _("above %(lo)g kWh") % {"lo": lo}
+            return _("%(lo)g-%(hi)g kWh") % {"lo": lo, "hi": upto}
         lo = upto if upto is not None else lo
     return ""
 
@@ -179,7 +181,7 @@ def _session_dict(s):
 
 def _info():
     return {
-        "currency": settings.CURRENCY, "tariff_label": settings.REG_TARIFF_LABEL,
+        "currency": settings.CURRENCY, "tariff_label": _(settings.REG_TARIFF_LABEL),
         "vat_percent": float(settings.REG_VAT_PERCENT),
         "blocks": [{"upto": u, "rate": r} for u, r in blocks()],
     }
@@ -218,8 +220,9 @@ def live_summary(cooker, sim):
         "rate": round(rate * _vat_factor(), 2), "block": idx, "block_label": block_label(idx),
         "block_left": left,
         "month_kwh": round(total_kwh, 4), "month_cost": month_cost,
-        "month_name": month_window()[0].strftime("%B %Y"),
-        "recent": [{k: v for k, v in s.items() if not k.startswith("_")} for s in recent],
+        "month_name": month_year(month_window()[0]),
+        "recent": [dict({k: v for k, v in s.items() if not k.startswith("_")},
+                        reason_text=reason_text(s.get("reason"))) for s in recent],
     })
     return out
 
@@ -232,7 +235,7 @@ def owner_month(owner):
     out = _info()
     out.update({"month_kwh": round(used, 3), "month_cost": cost, "rate": round(rate * _vat_factor(), 2),
                 "block": idx, "block_label": block_label(idx), "block_left": left,
-                "month_name": month_window()[0].strftime("%B %Y")})
+                "month_name": month_year(month_window()[0])})
     return out
 
 

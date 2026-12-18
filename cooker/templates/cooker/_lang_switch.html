@@ -1,0 +1,7 @@
+{% load i18n %}{% get_current_language as CUR_LANG %}
+<form class="lang-switch" action="{% url 'set_language' %}" method="post" aria-label="{% translate 'Language' %}">{% csrf_token %}
+  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+  <button type="submit" name="language" value="en" class="{% if CUR_LANG == 'en' %}on{% endif %}" title="English" lang="en"{% if CUR_LANG == 'en' %} aria-current="true"{% endif %}>EN</button>
+  <button type="submit" name="language" value="fr" class="{% if CUR_LANG == 'fr' %}on{% endif %}" title="Français" lang="fr"{% if CUR_LANG == 'fr' %} aria-current="true"{% endif %}>FR</button>
+  <button type="submit" name="language" value="rw" class="{% if CUR_LANG == 'rw' %}on{% endif %}" title="Kinyarwanda" lang="rw"{% if CUR_LANG == 'rw' %} aria-current="true"{% endif %}>KINY</button>
+</form>

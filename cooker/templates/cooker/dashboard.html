@@ -1,6 +1,6 @@
-{% load static %}
+{% load static i18n %}
 <!DOCTYPE html>
-<html lang="en" data-bs-theme="light">
+<html lang="{{ LANGUAGE_CODE|default:'en' }}" data-bs-theme="light">
 
 <head>
     <meta charset="utf-8">
@@ -288,6 +288,66 @@
         .foot { text-align: center; color: var(--mute); font-size: .85rem; margin-top: 26px; }
         .foot a { color: var(--ink); }
 
+        /* ---------- language switch ---------- */
+        .lang-switch { display: inline-flex; align-items: center; gap: 2px; height: 44px; padding: 3px; margin: 0; border-radius: 13px; border: 1px solid var(--line); background: var(--panel); }
+        .lang-switch button { height: 100%; padding: 0 9px; border: 0; border-radius: 10px; background: transparent; color: var(--mute); font-size: .78rem; font-weight: 700; letter-spacing: .03em; cursor: pointer; }
+        .lang-switch button:hover { color: var(--ink); }
+        .lang-switch button.on { background: var(--ink); color: var(--panel); }
+
+        /* ---------- battery ---------- */
+        .batt-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-top: 14px; }
+        .batt-soc .num-big { font-size: 3.2rem; font-weight: 800; line-height: 1; }
+        .batt-soc .num-big small { font-size: 1.2rem; color: var(--mute); font-family: var(--f-body); font-weight: 600; }
+        .batt-badge { font-family: var(--f-head); font-weight: 700; font-size: .92rem; padding: 6px 14px; border-radius: 999px; background: var(--track); color: var(--ink); }
+        .batt-badge.s-FULL, .batt-badge.s-GOOD { background: color-mix(in srgb, var(--leaf) 22%, var(--panel)); color: var(--leaf); }
+        .batt-badge.s-LOW { background: color-mix(in srgb, var(--sun) 28%, var(--panel)); color: var(--ink); }
+        .batt-badge.s-CRITICAL { background: color-mix(in srgb, var(--rose) 20%, var(--panel)); color: var(--rose); }
+        .batt-gauge { position: relative; height: 18px; border-radius: 999px; background: var(--track); overflow: hidden; margin-top: 12px; }
+        .batt-gauge .fill { height: 100%; width: 0; border-radius: 999px; background: var(--leaf); transition: width .5s, background .3s; }
+        .batt-gauge .fill.s-LOW { background: var(--sun); }
+        .batt-gauge .fill.s-CRITICAL { background: var(--rose); }
+        .batt-gauge .reserve { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--ink); opacity: .55; }
+        .batt-scale { position: relative; height: 1.2em; font-size: .75rem; color: var(--mute); margin-top: 4px; }
+        .batt-scale span { position: absolute; top: 0; }
+        #battVerdict { margin-top: 14px; padding: 13px 15px; border-radius: var(--r-md); background: var(--inset); border-left: 5px solid var(--leaf); font-size: .95rem; line-height: 1.5; }
+        #battVerdict.warn { border-left-color: var(--sun); background: color-mix(in srgb, var(--sun) 14%, var(--panel)); }
+        #battVerdict.bad { border-left-color: var(--rose); background: color-mix(in srgb, var(--rose) 11%, var(--panel)); }
+        #battVerdict.none { border-left-color: var(--line); }
+        .batt-form { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+        .batt-form .fld { display: grid; gap: 4px; }
+        .batt-form label { font-weight: 600; color: var(--mute); font-size: .92rem; }
+        .btn-quiet { padding: 9px 14px; border-radius: var(--r-sm); border: 1px solid var(--line); background: transparent; color: var(--mute); font-weight: 600; cursor: pointer; }
+        .btn-quiet:hover { color: var(--ink); background: var(--inset); }
+        .btn-quiet:disabled { opacity: .5; cursor: not-allowed; }
+
+
+        /* ---------- battery ---------- */
+        .batt-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-top: 14px; }
+        .batt-soc .num-big { font-size: 3.2rem; font-weight: 800; line-height: 1; }
+        .batt-soc .num-big small { font-size: 1.2rem; color: var(--mute); font-family: var(--f-body); font-weight: 600; }
+        .batt-badge { font-family: var(--f-head); font-weight: 700; font-size: .92rem; padding: 6px 14px; border-radius: 999px; background: var(--track); color: var(--ink); }
+        .batt-badge.s-FULL, .batt-badge.s-GOOD { background: color-mix(in srgb, var(--leaf) 22%, var(--panel)); color: var(--leaf); }
+        .batt-badge.s-LOW { background: color-mix(in srgb, var(--sun) 28%, var(--panel)); color: var(--ink); }
+        .batt-badge.s-CRITICAL { background: color-mix(in srgb, var(--rose) 20%, var(--panel)); color: var(--rose); }
+        .batt-gauge { position: relative; height: 18px; border-radius: 999px; background: var(--track); overflow: hidden; margin-top: 12px; }
+        .batt-gauge .fill { height: 100%; width: 0; border-radius: 999px; background: var(--leaf); transition: width .5s, background .3s; }
+        .batt-gauge .fill.s-LOW { background: var(--sun); }
+        .batt-gauge .fill.s-CRITICAL { background: var(--rose); }
+        .batt-gauge .reserve { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--ink); opacity: .55; }
+        .batt-scale { position: relative; height: 1.2em; font-size: .75rem; color: var(--mute); margin-top: 4px; }
+        .batt-scale span { position: absolute; top: 0; }
+        #battVerdict { margin-top: 14px; padding: 13px 15px; border-radius: var(--r-md); background: var(--inset); border-left: 5px solid var(--leaf); font-size: .95rem; line-height: 1.5; }
+        #battVerdict.warn { border-left-color: var(--sun); background: color-mix(in srgb, var(--sun) 14%, var(--panel)); }
+        #battVerdict.bad { border-left-color: var(--rose); background: color-mix(in srgb, var(--rose) 11%, var(--panel)); }
+        #battVerdict.none { border-left-color: var(--line); }
+        .batt-form { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+        .batt-form .fld { display: grid; gap: 4px; }
+        .batt-form label { font-weight: 600; color: var(--mute); font-size: .92rem; }
+        .btn-quiet { padding: 9px 14px; border-radius: var(--r-sm); border: 1px solid var(--line); background: transparent; color: var(--mute); font-weight: 600; cursor: pointer; }
+        .btn-quiet:hover { color: var(--ink); background: var(--inset); }
+        .btn-quiet:disabled { opacity: .5; cursor: not-allowed; }
+
+
         /* ---------- small screens ---------- */
         @media (max-width: 920px) {
             .layout { grid-template-columns: minmax(0, 1fr); }
@@ -298,6 +358,10 @@
             .panel { padding: 18px; border-radius: 22px; }
             .two { grid-template-columns: 1fr; }
             .brand h1 { font-size: 1.15rem; }
+            .lang-switch button { padding: 0 7px; }
+            .bar-tools { gap: 6px; }
+            .tool { width: 40px; height: 40px; }
+            .lang-switch { height: 40px; }
             .live-pill #netTxt { display: none; }
             .dial-in .num-big { font-size: 2.8rem; }
             #modeRow { grid-template-columns: 1fr; }
@@ -323,10 +387,11 @@
                 </div>
             </div>
             <div class="bar-tools">
-                <span class="live-pill" title="Connection"><i class="bi bi-circle-fill text-success" id="netDot"></i><span id="netTxt">live</span></span>
-                <a class="tool" href="{% url 'home' %}" aria-label="My cookers" title="My cookers"><i class="bi bi-grid"></i></a>
-                <button class="tool" id="themeBtn" aria-label="Switch light or dark theme" title="Light / dark"><i class="bi bi-circle-half"></i></button>
-                <button class="tool" data-bs-toggle="modal" data-bs-target="#qrModal" aria-label="Open on your phone" title="Open on your phone"><i class="bi bi-qr-code"></i></button>
+                {% include "cooker/_lang_switch.html" %}
+                <span class="live-pill" title="{% translate 'Connection' %}"><i class="bi bi-circle-fill text-success" id="netDot"></i><span id="netTxt">{% translate "live" %}</span></span>
+                <a class="tool" href="{% url 'home' %}" aria-label="{% translate 'My cookers' %}" title="{% translate 'My cookers' %}"><i class="bi bi-grid"></i></a>
+                <button class="tool" id="themeBtn" aria-label="{% translate 'Switch light or dark theme' %}" title="{% translate 'Light / dark' %}"><i class="bi bi-circle-half"></i></button>
+                <button class="tool" data-bs-toggle="modal" data-bs-target="#qrModal" aria-label="{% translate 'Open on your phone' %}" title="{% translate 'Open on your phone' %}"><i class="bi bi-qr-code"></i></button>
             </div>
         </header>
 
@@ -335,38 +400,38 @@
             <div class="col">
 
                 <section class="panel" aria-labelledby="planTitle">
-                    <div class="panel-h"><h2 id="planTitle">Plan your cook</h2></div>
-                    <p class="sub">Choose what you cook and how much, then press Start cooking.</p>
+                    <div class="panel-h"><h2 id="planTitle">{% translate "Plan your cook" %}</h2></div>
+                    <p class="sub">{% translate "Choose what you cook and how much, then press Start cooking." %}</p>
                     <ol class="steps">
                         <li>
-                            <div class="step-h"><span class="n">1</span><h3>Choose a food</h3></div>
-                            <div id="foodRow" role="group" aria-label="Food"></div>
+                            <div class="step-h"><span class="n">1</span><h3>{% translate "Choose a food" %}</h3></div>
+                            <div id="foodRow" role="group" aria-label="{% translate 'Food' %}"></div>
                         </li>
                         <li>
-                            <div class="step-h"><span class="n">2</span><h3>How much are you cooking?</h3></div>
-                            <div id="qtyPresets" role="group" aria-label="Amount of food in kg"></div>
+                            <div class="step-h"><span class="n">2</span><h3>{% translate "How much are you cooking?" %}</h3></div>
+                            <div id="qtyPresets" role="group" aria-label="{% translate 'Amount of food in kg' %}"></div>
                             <div class="amount-row">
-                                <label for="qtyInput">Other amount</label>
+                                <label for="qtyInput">{% translate "Other amount" %}</label>
                                 <div class="amount-field">
                                     <input type="number" id="qtyInput" inputmode="decimal" min="0.05" max="100" step="0.01" value="1.00" aria-describedby="planLine">
                                     <span class="unit">kg</span>
-                                    <button type="button" class="btn-set" id="qtyBtn">Set</button>
+                                    <button type="button" class="btn-set" id="qtyBtn">{% translate "Set" %}</button>
                                 </div>
                             </div>
-                            <div id="planLine" aria-live="polite">Choose how much you are cooking.</div>
+                            <div id="planLine" aria-live="polite">{% translate "Choose how much you are cooking." %}</div>
                         </li>
                         <li>
-                            <div class="step-h"><span class="n">3</span><h3>How should it cook?</h3></div>
-                            <div id="modeRow" role="group" aria-label="Cooking mode"></div>
+                            <div class="step-h"><span class="n">3</span><h3>{% translate "How should it cook?" %}</h3></div>
+                            <div id="modeRow" role="group" aria-label="{% translate 'Cooking mode' %}"></div>
                             <details class="more">
-                                <summary><i class="bi bi-sliders"></i>Fine tuning</summary>
+                                <summary><i class="bi bi-sliders"></i>{% translate "Fine tuning" %}</summary>
                                 <div>
                                     <div class="sl">
-                                        <div><div class="h"><label for="powerSlider">Heater power</label><span class="val" id="powerVal">0%</span></div><input type="range" class="form-range" id="powerSlider" min="0" max="100" step="5" value="0"></div>
-                                        <div><div class="h"><label for="tempSlider">Target temperature</label><span class="val" id="tempVal">100&deg;</span></div><input type="range" class="form-range" id="tempSlider" min="40" max="130" step="1" value="100"></div>
-                                        <div><div class="h"><label for="speedSlider">Simulation speed</label><span class="val" id="speedVal">1x</span></div><input type="range" class="form-range" id="speedSlider" min="1" max="20" step="1" value="1"></div>
+                                        <div><div class="h"><label for="powerSlider">{% translate "Heater power" %}</label><span class="val" id="powerVal">0%</span></div><input type="range" class="form-range" id="powerSlider" min="0" max="100" step="5" value="0"></div>
+                                        <div><div class="h"><label for="tempSlider">{% translate "Target temperature" %}</label><span class="val" id="tempVal">100&deg;</span></div><input type="range" class="form-range" id="tempSlider" min="40" max="130" step="1" value="100"></div>
+                                        <div><div class="h"><label for="speedSlider">{% translate "Simulation speed" %}</label><span class="val" id="speedVal">1x</span></div><input type="range" class="form-range" id="speedSlider" min="1" max="20" step="1" value="1"></div>
                                     </div>
-                                    <p class="hint mb-0">Power and target apply in Manual and Semi. Auto sets them for the food you chose.</p>
+                                    <p class="hint mb-0">{% translate "Power and target apply in Manual and Semi. Auto sets them for the food you chose." %}</p>
                                 </div>
                             </details>
                         </li>
@@ -375,91 +440,144 @@
 
                 <section class="panel" id="solarCard" data-level="LOW" aria-labelledby="sunTitle">
                     <div class="panel-h">
-                        <h2 id="sunTitle">Sunlight right now</h2>
-                        <div class="d-flex align-items-center gap-2"><span class="src" id="solarSrc">no sensor</span><span class="level" id="solarLevel">LOW</span></div>
+                        <h2 id="sunTitle">{% translate "Sunlight right now" %}</h2>
+                        <div class="d-flex align-items-center gap-2"><span class="src" id="solarSrc">{% translate "no sensor" %}</span><span class="level" id="solarLevel">{% translate "LOW" %}</span></div>
                     </div>
                     <div class="sun-read"><span class="num-big tnum" id="solarVal">0</span><small>W/m&sup2;</small></div>
                     <div class="bar-track"><div class="bar-fill sun" id="solarBar"></div></div>
-                    <p id="solarMsg" aria-live="polite">Reading sunlight&hellip;</p>
+                    <p id="solarMsg" aria-live="polite">{% translate "Reading sunlight…" %}</p>
                     <details class="more">
-                        <summary><i class="bi bi-cpu"></i>Sensor and testing</summary>
+                        <summary><i class="bi bi-cpu"></i>{% translate "Sensor and testing" %}</summary>
                         <div>
-                            <div class="solar-test">Try a sun level:
-                                <button type="button" class="chip" data-solar="900">&#9728;&#65039; High</button>
-                                <button type="button" class="chip" data-solar="450">&#9925; Medium</button>
-                                <button type="button" class="chip" data-solar="150">&#9729;&#65039; Low</button>
-                                <button type="button" class="chip" data-solar="auto">Auto</button>
+                            <div class="solar-test">{% translate "Try a sun level:" %}
+                                <button type="button" class="chip" data-solar="900">&#9728;&#65039; {% translate "High" %}</button>
+                                <button type="button" class="chip" data-solar="450">&#9925; {% translate "Medium" %}</button>
+                                <button type="button" class="chip" data-solar="150">&#9729;&#65039; {% translate "Low" %}</button>
+                                <button type="button" class="chip" data-solar="auto">{% translate "Auto" %}</button>
                             </div>
                             <div class="dev-box cal-box" id="calBox">
-                                <b>Solar-cell sensor.</b> The sensor sends the raw voltage of a small solar cell;
-                                the server turns it into W/m&sup2; with a factor.
-                                Now: <b id="cellMv">--</b> mV &times; <b id="cellFactor">--</b> W/m&sup2; per mV
-                                (<span id="cellCal">default factor</span>).
+                                <b>{% translate "Solar-cell sensor." %}</b> {% translate "The sensor sends the raw voltage of a small solar cell; the server turns it into W/m² with a factor." %}
+                                {% translate "Now:" %} <b id="cellMv">--</b> mV &times; <b id="cellFactor">--</b> {% translate "W/m² per mV" %}
+                                (<span id="cellCal">{% translate "default factor" %}</span>).
                                 <div class="cal-row">
-                                    To calibrate, in strong sun type the true W/m&sup2; from a reference
-                                    (a pyranometer you can borrow, or a weather service) and press Calibrate:
-                                    <input type="number" id="calRef" min="1" max="1500" step="1" inputmode="numeric" placeholder="e.g. 850" aria-label="True sunlight in W/m2">
-                                    <button type="button" id="calBtn">Calibrate</button>
-                                    <button type="button" id="calReset">Use default</button>
+                                    {% translate "To calibrate, in strong sun type the true W/m² from a reference (a pyranometer you can borrow, or a weather service) and press Calibrate:" %}
+                                    <input type="number" id="calRef" min="1" max="1500" step="1" inputmode="numeric" placeholder="{% translate 'e.g. 850' %}" aria-label="{% translate 'True sunlight in W/m²' %}">
+                                    <button type="button" id="calBtn">{% translate "Calibrate" %}</button>
+                                    <button type="button" id="calReset">{% translate "Use default" %}</button>
                                 </div>
                             </div>
                             <div class="dev-box">
-                                Connect the solar-cell sensor (Arduino / ESP32): send <b>{"mv": 112.4}</b> (millivolts across the shunt) as a POST with the header <b>X-Device-Key</b> to
+                                {% translate "Connect the solar-cell sensor (Arduino / ESP32): send" %} <b>{"mv": 112.4}</b> {% translate "(millivolts across the shunt) as a POST with the header" %} <b>X-Device-Key</b> {% translate "to" %}
                                 <code id="devUrl">--</code>
-                                Device key (keep it secret)
+                                {% translate "Device key (keep it secret)" %}
                                 <code id="devKey">--</code>
-                                <button type="button" data-copy="devUrl">Copy address</button> <button type="button" data-copy="devKey">Copy key</button>
+                                <button type="button" data-copy="devUrl">{% translate "Copy address" %}</button> <button type="button" data-copy="devKey">{% translate "Copy key" %}</button>
                             </div>
                         </div>
                     </details>
                 </section>
 
+                <section class="panel" id="battPanel" aria-labelledby="battTitle">
+                    <div class="panel-h">
+                        <h2 id="battTitle">{% translate "Battery charge" %}</h2>
+                        <span class="batt-badge" id="battBadge" hidden></span>
+                    </div>
+                    <p class="sub">{% translate "Check how charged the battery is before you cook." %}</p>
+
+                    <div id="battBody" hidden>
+                        <div class="batt-top">
+                            <div class="batt-soc">
+                                <div class="num-big tnum">~<span id="battSoc">--</span><small>%</small></div>
+                                <div class="hint" id="battSocHint"></div>
+                            </div>
+                        </div>
+                        <div class="batt-gauge" id="battGauge" role="meter" aria-label="{% translate 'Battery charge' %}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                            <div class="fill" id="battFill"></div>
+                            <div class="reserve" id="battReserve"></div>
+                        </div>
+                        <div class="batt-scale" aria-hidden="true"><span style="left:0">0%</span><span id="battReserveTxt"></span><span style="right:0">100%</span></div>
+                        <div class="readout-rows">
+                            <div><span class="k">{% translate "Energy in the battery" %}</span><span><b id="battStored">0.00</b> <span class="u" id="battCapTxt"></span></span></div>
+                            <div><span class="k" id="battUsableLbl">{% translate "Usable above the reserve" %}</span><span><b id="battUsable">0.00</b> <span class="u">kWh</span></span></div>
+                            <div><span class="k" id="battNeedLbl">{% translate "Needed for this cook" %}</span><span><b id="battNeed">0.00</b> <span class="u">kWh</span></span></div>
+                        </div>
+                    </div>
+
+                    <div id="battVerdict" class="none" aria-live="polite"></div>
+
+                    <form class="batt-form" id="battForm" novalidate>
+                        <div class="fld">
+                            <label for="battV">{% translate "Battery voltage" %}</label>
+                            <div class="amount-field">
+                                <input type="number" id="battV" inputmode="decimal" min="8" max="16.5" step="0.01" placeholder="13.10" aria-describedby="battVerdict">
+                                <span class="unit">V</span>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-set" id="battBtn">{% translate "Check charge" %}</button>
+                        <button type="button" class="btn-quiet" id="battClear" hidden>{% translate "Clear" %}</button>
+                    </form>
+                    <details class="more">
+                        <summary><i class="bi bi-plug"></i>{% translate "Charging or cooking while you measure?" %}</summary>
+                        <div>
+                            <div class="amount-row" style="margin-top:0">
+                                <label for="battA">{% translate "Current" %}</label>
+                                <div class="amount-field">
+                                    <input type="number" id="battA" inputmode="decimal" min="-300" max="300" step="0.1" value="0">
+                                    <span class="unit">A</span>
+                                </div>
+                            </div>
+                            <p class="hint mb-0">{% translate "Leave at 0 when the battery has rested for 30 minutes with nothing connected. While cooking enter the current it is giving (positive). While the panels charge it enter a negative number, for example -10. This corrects the voltage for the load." %}</p>
+                        </div>
+                    </details>
+                    <p class="hint" id="battNote">{% translate "Measure at the battery terminals with a multimeter, or read it from the INA219 or the battery display. For a LiFePO4 battery the voltage is only a rough guide (about 10% either way), most reliable after a rest. The estimate goes down as you cook; charging by the panels is not counted until you measure again." %}</p>
+                </section>
+
                 <section class="panel" aria-labelledby="costTitle">
-                    <div class="panel-h"><h2 id="costTitle">Cost and savings</h2></div>
+                    <div class="panel-h"><h2 id="costTitle">{% translate "Cost and savings" %}</h2></div>
                     <div class="two">
                         <div class="money" id="costCard">
-                            <div class="head"><i class="bi bi-cash-coin"></i>Cost at REG tariff</div>
-                            <div class="num-big tnum"><span id="costNow">0.00</span> <small id="costCur">RWF this cook</small></div>
+                            <div class="head"><i class="bi bi-cash-coin"></i>{% translate "Cost at REG tariff" %}</div>
+                            <div class="num-big tnum"><span id="costNow">0.00</span> <small id="costCur">RWF</small></div>
                             <div class="readout-rows">
-                                <div><span class="k">Rate now</span><span><b id="costRate">--</b> <span class="u" id="costRateUnit">RWF/kWh</span></span></div>
-                                <div><span class="k" id="monthName">This month</span><span><b id="monthKwh">0.00</b> <span class="u">kWh</span> &middot; <b id="monthCost">0</b> <span class="u">RWF</span></span></div>
+                                <div><span class="k">{% translate "Rate now" %}</span><span><b id="costRate">--</b> <span class="u" id="costRateUnit">RWF/kWh</span></span></div>
+                                <div><span class="k" id="monthName">{% translate "This month" %}</span><span><b id="monthKwh">0.00</b> <span class="u">kWh</span> &middot; <b id="monthCost">0</b> <span class="u">RWF</span></span></div>
                             </div>
-                            <div class="hint" id="costHint">Loading tariff&hellip;</div>
+                            <div class="hint" id="costHint">{% translate "Loading tariff…" %}</div>
                         </div>
                         <div class="money" id="charcoalCard">
-                            <div class="head"><i class="bi bi-tree"></i>Charcoal saved</div>
-                            <div class="num-big tnum"><span id="ccSaved">0</span> <small id="ccCur">RWF saved so far</small></div>
+                            <div class="head"><i class="bi bi-tree"></i>{% translate "Charcoal saved" %}</div>
+                            <div class="num-big tnum"><span id="ccSaved">0</span> <small id="ccCur">RWF</small></div>
                             <div class="bar-track mt-2"><div class="bar-fill leaf" id="ccBar"></div></div>
-                            <div class="hint" id="ccProgress">0 trials done</div>
+                            <div class="hint" id="ccProgress"></div>
                             <div class="readout-rows">
-                                <div><span class="k">Solar energy used</span><span><b id="ccKwh">0.00</b> <span class="u">kWh &middot; worth</span> <b id="ccSolarCost">0</b> <span class="u">RWF</span></span></div>
-                                <div><span class="k">Charcoal it replaces</span><span><b id="ccKg">0.00</b> <span class="u">kg &middot;</span> <b id="ccCharCost">0</b> <span class="u">RWF</span></span></div>
+                                <div><span class="k">{% translate "Solar energy used" %}</span><span><b id="ccKwh">0.00</b> <span class="u">kWh &middot; {% translate "worth" %}</span> <b id="ccSolarCost">0</b> <span class="u">RWF</span></span></div>
+                                <div><span class="k">{% translate "Charcoal it replaces" %}</span><span><b id="ccKg">0.00</b> <span class="u">kg &middot;</span> <b id="ccCharCost">0</b> <span class="u">RWF</span></span></div>
                             </div>
                         </div>
                     </div>
-                    <div class="cc-report" id="ccReport">Finish 5 cooks to get the first charcoal-savings report.</div>
-                    <details class="more"><summary><i class="bi bi-clock-history"></i>Recent cooks</summary><div><div id="recentList" class="recent-list"></div></div></details>
+                    <div class="cc-report" id="ccReport"></div>
+                    <details class="more"><summary><i class="bi bi-clock-history"></i>{% translate "Recent cooks" %}</summary><div><div id="recentList" class="recent-list"></div></div></details>
                 </section>
 
                 <section class="panel" aria-labelledby="chartTitle">
                     <div class="panel-h">
-                        <h2 id="chartTitle">Live chart</h2>
-                        <div class="tabs" id="tabs"><button class="on" data-c="tempChart">Temperature</button><button data-c="energyChart">Energy</button><button data-c="powerChart">Power</button></div>
+                        <h2 id="chartTitle">{% translate "Live chart" %}</h2>
+                        <div class="tabs" id="tabs"><button class="on" data-c="tempChart">{% translate "Temperature" %}</button><button data-c="energyChart">{% translate "Energy" %}</button><button data-c="powerChart">{% translate "Power" %}</button></div>
                     </div>
                     <div id="charts">
-                        <div class="chart-box on"><div class="t"><span>Temperature</span><span id="cTemp">--</span></div><div class="cv"><canvas id="tempChart"></canvas></div></div>
-                        <div class="chart-box"><div class="t"><span>Energy</span><span id="cEnergy">--</span></div><div class="cv"><canvas id="energyChart"></canvas></div></div>
-                        <div class="chart-box"><div class="t"><span>Power</span><span id="cPower">--</span></div><div class="cv"><canvas id="powerChart"></canvas></div></div>
+                        <div class="chart-box on"><div class="t"><span>{% translate "Temperature" %}</span><span id="cTemp">--</span></div><div class="cv"><canvas id="tempChart"></canvas></div></div>
+                        <div class="chart-box"><div class="t"><span>{% translate "Energy" %}</span><span id="cEnergy">--</span></div><div class="cv"><canvas id="energyChart"></canvas></div></div>
+                        <div class="chart-box"><div class="t"><span>{% translate "Power" %}</span><span id="cPower">--</span></div><div class="cv"><canvas id="powerChart"></canvas></div></div>
                     </div>
-                    <div id="simpleNote" class="hint d-none">Lightweight mode: charts are off to save battery.</div>
+                    <div id="simpleNote" class="hint d-none">{% translate "Lightweight mode: charts are off to save battery." %}</div>
                 </section>
             </div>
 
-            <aside class="col col-live" aria-label="Cooker status">
+            <aside class="col col-live" aria-label="{% translate 'Cooker status' %}">
                 <section class="panel live">
                     <div class="live-top">
-                        <span class="badge rounded-pill state-badge st-IDLE" id="stateBadge">IDLE</span>
-                        <span class="badge-soft" id="modeBadge">AUTO</span>
+                        <span class="badge rounded-pill state-badge st-IDLE" id="stateBadge" data-state="IDLE">{% translate "Idle" %}</span>
+                        <span class="badge-soft" id="modeBadge">{% translate "Auto" %}</span>
                         <span class="food-now" id="foodNow"></span>
                     </div>
 
@@ -470,38 +588,38 @@
                             <g id="ringTgt"><line class="tick" x1="120" y1="4" x2="120" y2="28" stroke-width="4" stroke-linecap="round"/></g>
                         </svg>
                         <div class="dial-in">
-                            <div class="k">Temperature</div>
+                            <div class="k">{% translate "Temperature" %}</div>
                             <div class="num-big tnum"><span id="temp">24.0</span><small>&deg;C</small></div>
-                            <div class="tgt">Target <b id="tgtTxt">--</b></div>
+                            <div class="tgt">{% translate "Target" %} <b id="tgtTxt">--</b></div>
                         </div>
                     </div>
 
-                    <div class="timer-row"><span class="k">Time left</span><span class="num-big tnum" id="timer">--:--</span></div>
+                    <div class="timer-row"><span class="k">{% translate "Time left" %}</span><span class="num-big tnum" id="timer">--:--</span></div>
                     <div class="bar-track"><div class="bar-fill" id="progBar"></div></div>
                     <div id="tempBar" hidden></div>
 
                     <div class="phases" id="phases">
-                        <div class="ph" data-s="PREHEAT"><i class="bi bi-thermometer-half"></i>Preheat</div>
-                        <div class="ph" data-s="BOIL"><i class="bi bi-thermometer-high"></i>Boil</div>
-                        <div class="ph" data-s="SIMMER"><i class="bi bi-thermometer-low"></i>Simmer</div>
-                        <div class="ph" data-s="READY"><i class="bi bi-check-lg"></i>Ready</div>
+                        <div class="ph" data-s="PREHEAT"><i class="bi bi-thermometer-half"></i>{% translate "Preheat" %}</div>
+                        <div class="ph" data-s="BOIL"><i class="bi bi-thermometer-high"></i>{% translate "Boil" %}</div>
+                        <div class="ph" data-s="SIMMER"><i class="bi bi-thermometer-low"></i>{% translate "Simmer" %}</div>
+                        <div class="ph" data-s="READY"><i class="bi bi-check-lg"></i>{% translate "Ready" %}</div>
                     </div>
 
                     <div class="readouts">
                         <div class="readout wide">
-                            <div class="k"><i class="bi bi-lightning-charge-fill"></i>Energy used</div>
-                            <div class="v tnum"><span id="energy">0.000</span> <small>of {{ energy_cap|floatformat:2 }} kWh</small></div>
+                            <div class="k"><i class="bi bi-lightning-charge-fill"></i>{% translate "Energy used" %}</div>
+                            <div class="v tnum"><span id="energy">0.000</span> <small>{% blocktranslate with cap=energy_cap|floatformat:2 %}of {{ cap }} kWh{% endblocktranslate %}</small></div>
                             <div class="bar-track"><div class="bar-fill sun" id="energyBar"></div></div>
-                            <div class="hint"><span id="capPct">0</span>% of the energy cap</div>
+                            <div class="hint" id="capHint"></div>
                         </div>
                         <div class="readout">
-                            <div class="k"><i class="bi bi-reception-4"></i>Heater power</div>
+                            <div class="k"><i class="bi bi-reception-4"></i>{% translate "Heater power" %}</div>
                             <div class="v tnum"><span id="power">0</span><small>%</small></div>
                             <div class="bar-track"><div class="bar-fill" id="powerBar"></div></div>
                         </div>
-                        <button type="button" id="pressureBtn" aria-label="Pressure cooking on or off">
-                            <span class="k"><i class="bi bi-speedometer2"></i>Pressure</span>
-                            <span class="v" id="pressureTxt">off</span>
+                        <button type="button" id="pressureBtn" aria-label="{% translate 'Pressure cooking on or off' %}">
+                            <span class="k"><i class="bi bi-speedometer2"></i>{% translate "Pressure" %}</span>
+                            <span class="v" id="pressureTxt">{% translate "off" %}</span>
                             <span class="sw"></span>
                         </button>
                     </div>
@@ -510,13 +628,13 @@
 
         </main>
 
-        <p class="foot">Sizzle Sense &middot; <a href="?simple=1">Lightweight mode</a></p>
+        <p class="foot">Sizzle Sense &middot; <a href="?simple=1">{% translate "Lightweight mode" %}</a></p>
     </div>
 
-    <div class="dock" role="group" aria-label="Cooking controls">
-        <button class="btn" id="startBtn"><i class="bi bi-play-fill"></i> Start cooking</button>
-        <button class="btn" id="stopBtn"><i class="bi bi-stop-fill"></i> Stop</button>
-        <button class="btn" id="resetBtn" aria-label="Reset the cooker" title="Reset"><i class="bi bi-arrow-counterclockwise"></i></button>
+    <div class="dock" role="group" aria-label="{% translate 'Cooking controls' %}">
+        <button class="btn" id="startBtn"><i class="bi bi-play-fill"></i> {% translate "Start cooking" %}</button>
+        <button class="btn" id="stopBtn"><i class="bi bi-stop-fill"></i> {% translate "Stop" %}</button>
+        <button class="btn" id="resetBtn" aria-label="{% translate 'Reset the cooker' %}" title="{% translate 'Reset' %}"><i class="bi bi-arrow-counterclockwise"></i></button>
     </div>
 
     <div class="toast-container position-fixed top-0 start-50 translate-middle-x p-3" style="z-index:1090">
@@ -528,12 +646,12 @@
     <div class="modal fade" id="qrModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content text-center p-4">
-                <h2 class="h5 fw-bold mb-3">Open on your phone</h2>
-                <div><div id="qrBox" title="Tap to enlarge"><img id="qrImg" alt="QR code to open this cooker"></div></div>
-                <div id="qrErr" class="small text-danger mt-2 d-none">The QR image could not load. Try Open full size.</div>
-                <div><a id="qrOpen" class="btn-main d-inline-block mt-3 text-decoration-none" target="_blank" rel="noopener"><i class="bi bi-arrows-fullscreen me-1"></i>Open full size</a></div>
+                <h2 class="h5 fw-bold mb-3">{% translate "Open on your phone" %}</h2>
+                <div><div id="qrBox" title="{% translate 'Tap to enlarge' %}"><img id="qrImg" alt="{% translate 'QR code to open this cooker' %}"></div></div>
+                <div id="qrErr" class="small text-danger mt-2 d-none">{% translate "The QR image could not load. Try Open full size." %}</div>
+                <div><a id="qrOpen" class="btn-main d-inline-block mt-3 text-decoration-none" target="_blank" rel="noopener"><i class="bi bi-arrows-fullscreen me-1"></i>{% translate "Open full size" %}</a></div>
                 <div id="lanUrl" class="small text-secondary text-break mt-3">--</div>
-                <div class="small text-secondary mt-2">Scan it with your phone camera. Every device controls the same cooker.</div>
+                <div class="small text-secondary mt-2">{% translate "Scan it with your phone camera. Every device controls the same cooker." %}</div>
             </div>
         </div>
     </div>
@@ -542,15 +660,16 @@
         <div class="modal-dialog modal-dialog-centered" style="max-width:360px">
             <div class="modal-content text-center p-4">
                 <div class="display-3 mb-2 pulse"><i class="bi bi-egg-fried" style="color:var(--sun)"></i></div>
-                <h2 class="h4 fw-bold">Your food is ready</h2>
-                <p class="text-secondary mb-2" id="readyReason">Cook complete.</p>
+                <h2 class="h4 fw-bold">{% translate "Your food is ready" %}</h2>
+                <p class="text-secondary mb-2" id="readyReason">{% translate "Cook complete" %}</p>
                 <p class="fw-bold mb-2" id="readyCost"></p>
                 <p class="small mb-3" id="readyReport"></p>
-                <button class="btn-main w-100" data-bs-dismiss="modal">Done</button>
+                <button class="btn-main w-100" data-bs-dismiss="modal">{% translate "Done" %}</button>
             </div>
         </div>
     </div>
 
+    {{ js_i18n|json_script:"i18n-data" }}
     <script src="{% static 'cooker/vendor/bootstrap.bundle.min.js' %}"></script>
     <script src="{% static 'cooker/vendor/chart.umd.min.js' %}"></script>
     <script src="{% static 'cooker/js/app.js' %}"></script>
@@ -559,34 +678,33 @@
         (() => {
             const $ = s => document.querySelector(s),
                 num = s => parseFloat(($(s) || {}).textContent) || 0,
-                root = document.documentElement,
-                cap = w => w.charAt(0) + w.slice(1).toLowerCase();
+                root = document.documentElement;
             const CAP = {{ energy_cap|stringformat:'f' }};
             const C = 2 * Math.PI * 96;
+            const SS = window.SS;      /* translations + helpers from app.js (EN / FR / KINY) */
             const FOOD = {
-                beans: ['🫘', 'Pressure cooker'], maize: ['🌽', 'Pressure cooker'], cassava: ['🍠', 'Pressure cooker'],
-                rice: ['🍚', 'Open pot'], potato: ['🥔', 'Open pot']
+                beans: ['🫘', 'pressure_cooker'], maize: ['🌽', 'pressure_cooker'], cassava: ['🍠', 'pressure_cooker'],
+                rice: ['🍚', 'open_pot'], potato: ['🥔', 'open_pot']
             };
-            const MODE = { auto: 'Sets everything for you', manual: 'You set power and heat', semi: 'A bit of both' };
             const ORDER = ['PREHEAT', 'BOIL', 'SIMMER', 'READY'];
 
             function deco() {
                 document.querySelectorAll('#foodRow>[data-food]').forEach(b => {
                     const f = FOOD[b.dataset.food];
-                    if (f && !b.dataset.m) b.dataset.m = f[1];
+                    if (f) b.dataset.m = SS.t(f[1]);
                 });
                 document.querySelectorAll('#modeRow>[data-mode]').forEach(b => {
-                    const k = b.dataset.mode.toLowerCase(), t = cap(b.dataset.mode);
-                    b.dataset.s = MODE[k] || '';
+                    const t = SS.mode(b.dataset.mode);
+                    b.dataset.s = SS.modeHint(b.dataset.mode);
                     if (b.textContent !== t) b.textContent = t;
                 });
                 const a = $('#foodRow>.on'), ic = a && a.querySelector('.ic');
-                $('#foodNow').textContent = a ? ((ic ? ic.textContent + ' ' : '') + cap(a.dataset.food)) : '';
+                $('#foodNow').textContent = a ? ((ic ? ic.textContent + ' ' : '') + SS.food(a.dataset.food)) : '';
             }
 
             function sync() {
                 const t = num('#temp'), mx = +$('#tempSlider').max || 130, tg = +$('#tempSlider').value,
-                    st = ($('#stateBadge').textContent || 'IDLE').trim().toUpperCase(), at = ORDER.indexOf(st);
+                    st = ($('#stateBadge').dataset.state || 'IDLE'), at = ORDER.indexOf(st);
                 $('#ringArc').style.strokeDashoffset = C * (1 - Math.min(1, Math.max(0, t / mx)));
                 $('#ringTgt').setAttribute('transform', 'rotate(' + (tg / mx * 360) + ' 120 120)');
                 $('#tgtTxt').textContent = tg + '°';
@@ -595,7 +713,7 @@
                     p.classList.toggle('on', i === at);
                     p.classList.toggle('done', at >= 0 && i < at);
                 });
-                $('#capPct').textContent = Math.round(num('#energy') / CAP * 100);
+                $('#capHint').textContent = SS.t('cap_hint', { pct: Math.round(num('#energy') / CAP * 100) });
                 document.body.dataset.heat = (num('#power') > 0 && st !== 'IDLE') ? 1 : 0;
             }
             setInterval(() => { deco(); sync(); }, 400);

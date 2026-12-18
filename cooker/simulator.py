@@ -13,6 +13,8 @@ import time
 from collections import deque
 from datetime import datetime, timedelta, timezone
 
+from . import battery
+
 try:
     from zoneinfo import ZoneInfo
     _SUN_TZ = ZoneInfo(os.environ.get("BILLING_TIME_ZONE", "Africa/Kigali"))
@@ -162,6 +164,7 @@ class SmartCooker:
         self.solar_sensor_at = None    # when it was posted (epoch seconds)
         self.solar_mv = None           # last raw millivolts posted by the solar-cell sensor
         self.solar_cal = None          # this cooker's calibration factor (W/m2 per mV); None = default
+        self.battery = None            # last battery reading (see battery.make_reading), None = never measured
         self.history = deque(maxlen=HISTORY_LEN)
         self._last_tick = time.time()
 
@@ -249,7 +252,10 @@ class SmartCooker:
                 # the cap, the energy-cap safety stop below ends the cook early (food not fully cooked).
                 budget = self.energy_budget or ENERGY_CAP_KWH
                 increment = (self.power / 100.0) * (budget / cooking_seconds) * sim_dt
+                before = self.energy
                 self.energy = min(self.energy + increment, ENERGY_CAP_KWH)
+                if self.battery:               # what the cooker uses comes out of the battery
+                    self.battery["drawn_kwh"] = self.battery.get("drawn_kwh", 0.0) + (self.energy - before)
 
                 self.elapsed += sim_dt
                 self.remaining = max(0.0, cooking_seconds - self.elapsed)
@@ -286,12 +292,13 @@ class SmartCooker:
         "temperature", "energy", "elapsed", "cooking_seconds", "remaining",
         "should_shutdown", "started_at", "ready_at", "ready_reason",
         "cook_open", "finished_cooks", "quantity_kg", "energy_budget",
-        "solar_manual", "solar_sensor", "solar_sensor_at", "solar_mv", "solar_cal", "booked",
+        "solar_manual", "solar_sensor", "solar_sensor_at", "solar_mv", "solar_cal", "booked", "battery",
     )
 
     def to_dict(self):
         with self.lock:
             data = {k: getattr(self, k) for k in self._FIELDS}
+            data["battery"] = dict(self.battery) if self.battery else None
             data["last_tick"] = self._last_tick
             data["history"] = list(self.history)
             return data
@@ -317,6 +324,8 @@ class SmartCooker:
             c.energy_budget = round(energy_estimate_kwh(c.current_food, c.quantity_kg), 4)
         if c.mode not in MODES:
             c.mode = "AUTO"
+        if not (isinstance(c.battery, dict) and {"v", "soc", "at"} <= set(c.battery)):
+            c.battery = None                                # saved before the battery checker existed
         if c.state not in ("IDLE", "READY") + COOKING_STATES:
             c.state = "IDLE"
         c._last_tick = float(data.get("last_tick") or time.time())
@@ -399,7 +408,7 @@ class SmartCooker:
                     "mv": (round(self.solar_mv, 2) if self.solar_mv is not None and fresh else None),
                     "factor": round(self.cell_factor(), 4), "calibrated": self.solar_cal is not None,
                     "high": SOLAR_HIGH_WM2, "low": SOLAR_LOW_WM2, "max": SOLAR_MAX_WM2,
-                    "hard_food": bool(food["hard"]),
+                    "hard_food": bool(food["hard"]), "food": self.current_food,
                     "good": level == "HIGH" or (level == "MEDIUM" and not food["hard"])}
 
     def cell_factor(self):
@@ -620,6 +629,18 @@ class SmartCooker:
             self.sim_speed = speed
             return True, "speed=%s" % speed
 
+    def set_battery(self, value):
+        """Store a battery reading: a voltage (V) or ``{"voltage": V, "current": A}``. Starts a fresh estimate."""
+        volts, amps = battery.parse_reading(value)
+        with self.lock:
+            self.battery = battery.make_reading(volts, amps)
+            return True, "battery=%.2fV soc=%.0f%%" % (volts, self.battery["soc"])
+
+    def clear_battery(self):
+        with self.lock:
+            self.battery = None
+            return True, "battery reading cleared"
+
     def run_command(self, command, value=None):
         """Dispatch a UI command. Raises ValueError on bad input / unknown command."""
         table = {
@@ -635,6 +656,8 @@ class SmartCooker:
             "speed": lambda: self.set_sim_speed(value),
             "solar": lambda: self.set_solar(value),
             "solar_cal": lambda: self.calibrate_solar(value),
+            "battery": lambda: self.set_battery(value),
+            "battery_clear": lambda: self.clear_battery(),
         }
         if command not in table:
             raise ValueError("unknown command: %s" % command)
@@ -684,6 +707,8 @@ class SmartCooker:
                 "ready_reason": self.ready_reason,
                 "ready_at": self.ready_at,
                 "solar": self.solar_advice(),
+                "battery": battery.summary(self.battery, min(self.energy_budget, ENERGY_CAP_KWH),
+                                           self.energy, self.state in COOKING_STATES),
                 "history": list(self.history),
                 "server_time": round(time.time(), 3),
             }
