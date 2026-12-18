@@ -12,15 +12,48 @@ already used that month, so a cook that crosses a block boundary is split across
 
 Money is returned as plain floats rounded to 2 decimals (RWF); the database keeps Decimals.
 """
+import os
+import time
 from datetime import datetime, timezone as dt_timezone
 from decimal import Decimal
 from zoneinfo import ZoneInfo
 
 from django.conf import settings
+from django.core.cache import cache
+from django.db import transaction
 from django.db.models import Sum
 from django.utils import timezone
 
 from .models import CookSession
+
+
+# --- a short cache for what the dashboard SHOWS (never for billing) -------------------------------
+# The page refreshes about twice a second and every figure below comes from the database. With a
+# database far away each query costs a network round trip, so they are kept for a few seconds. The key
+# contains the cooker's own cook counter (``sim.booked``, read with the cooker anyway) and a per-account
+# stamp that ``record_cook`` renews, so a finished cook shows up at once; only another cooker of the same
+# account, finishing on a different server, can show a total that is a few seconds old.
+CACHE_SECONDS = float(os.environ.get("COST_CACHE_SECONDS", "10"))
+_MISS = object()
+
+
+def cached(key, compute):
+    if CACHE_SECONDS <= 0:
+        return compute()
+    value = cache.get(key, _MISS)
+    if value is _MISS:
+        value = compute()
+        cache.set(key, value, CACHE_SECONDS)
+    return value
+
+
+def owner_stamp(owner_id):
+    return cache.get("ss:stamp:%s" % owner_id, 0)
+
+
+def touch_owner(owner_id):
+    """Forget the cached figures of this account (called when a cook is booked)."""
+    cache.set("ss:stamp:%s" % owner_id, time.time(), None)
 
 
 def blocks():
@@ -99,12 +132,33 @@ def month_used(owner_id, when=None):
     return float(total or 0.0)
 
 
+def month_used_cached(owner_id, token=""):
+    """``month_used`` for the dashboard (kept for a few seconds). Billing always uses ``month_used``."""
+    start, _ = month_window()
+    return cached("ss:month:%s:%s:%s:%s" % (owner_id, start.strftime("%Y%m"), owner_stamp(owner_id), token),
+                  lambda: month_used(owner_id))
+
+
+def recent_sessions(cooker, token=0):
+    """The cooker's 5 latest finished cooks as plain dicts (kept for a few seconds)."""
+    def load():
+        out = []
+        for s in cooker.sessions.all()[:5]:
+            d = _session_dict(s)
+            d["_kwh"], d["_cost"], d["_breakdown"] = s.kwh, float(s.cost), s.breakdown
+            out.append(d)
+        return out
+    return cached("ss:recent:%s:%s:%s" % (cooker.pk, owner_stamp(cooker.owner_id), token), load)
+
+
 def record_cook(cooker, d):
     """Price one finished cook ``d`` (see SmartCooker._end_cook) and store it as a CookSession."""
     ended = datetime.fromtimestamp(d.get("ended_at") or timezone.now().timestamp(), tz=dt_timezone.utc)
     started = d.get("started_at")
     cost, parts = price(month_used(cooker.owner_id, ended), d["kwh"])
     kwh = float(d["kwh"])
+    owner_id = cooker.owner_id
+    transaction.on_commit(lambda: touch_owner(owner_id))     # after the commit, so no one re-caches old data
     return CookSession.objects.create(
         owner_id=cooker.owner_id, cooker=cooker, cooker_name=cooker.name, food=d.get("food", ""),
         mode=d.get("mode", ""), quantity_kg=float(d.get("kg") or 0), ended_at=ended, seconds=float(d.get("seconds") or 0), kwh=kwh,
@@ -133,16 +187,18 @@ def _info():
 
 def live_summary(cooker, sim):
     """Everything the dashboard shows about cost for one cooker (cheap: two small queries)."""
-    used = month_used(cooker.owner_id)
+    token = int(getattr(sim, "booked", 0))
+    used = month_used_cached(cooker.owner_id, "%s:%s" % (cooker.pk, token))
+    recent = recent_sessions(cooker, token)
     live = bool(sim.cook_open)
     if live:
         kwh = float(sim.energy)
         this_cost, parts = price(used, kwh)
     else:
-        last = cooker.sessions.first() if sim.energy > 1e-6 else None
-        kwh = last.kwh if last else 0.0
-        this_cost = float(last.cost) if last else 0.0
-        parts = last.breakdown if last else []
+        last = recent[0] if (recent and sim.energy > 1e-6) else None
+        kwh = last["_kwh"] if last else 0.0
+        this_cost = last["_cost"] if last else 0.0
+        parts = last["_breakdown"] if last else []
     # plan for the chosen amount: what a full cook of it will use and cost, before pressing start
     from .simulator import ENERGY_CAP_KWH
     need_kwh = float(sim.energy_budget)                # what the batch needs
@@ -163,14 +219,14 @@ def live_summary(cooker, sim):
         "block_left": left,
         "month_kwh": round(total_kwh, 4), "month_cost": month_cost,
         "month_name": month_window()[0].strftime("%B %Y"),
-        "recent": [_session_dict(s) for s in cooker.sessions.all()[:5]],
+        "recent": [{k: v for k, v in s.items() if not k.startswith("_")} for s in recent],
     })
     return out
 
 
 def owner_month(owner):
     """Month-to-date kWh and cost for one account (all its cookers)."""
-    used = month_used(owner.pk)
+    used = month_used_cached(owner.pk)
     cost, _ = price(0.0, used)
     idx, rate, left = block_at(used)
     out = _info()

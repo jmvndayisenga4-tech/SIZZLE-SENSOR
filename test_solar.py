@@ -1,9 +1,11 @@
-"""Checks for the pyranometer (solar advice + device endpoint) and the charcoal-saved report.
+"""Checks for the solar-cell sensor (solar advice, device endpoint, calibration) and the charcoal-saved report.
 Run:  python test_solar.py"""
 import json, os, sys, tempfile, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 tmp = tempfile.mkdtemp()
 os.environ["DJANGO_DB_PATH"] = os.path.join(tmp, "t.sqlite3")
+os.environ["COST_CACHE_SECONDS"] = "0"        # these tests insert rows directly: no display cache
+os.environ["DJANGO_SKIP_DOTENV"] = "1"      # never read .env: tests use their own throw-away database
 os.environ["DJANGO_REQUIRE_APPROVAL"] = "0"
 os.environ["DJANGO_SETTINGS_MODULE"] = "sizzle_project.settings"
 import django; django.setup()
@@ -49,17 +51,23 @@ for bad in ("abc", -5, 99999, "nan"):
 
 # --- 2. source priority: manual > fresh sensor > time-of-day model ---------------------------------
 s = SmartCooker(); now = time.time()
-check(s.solar_reading(now)[1] == "SIM", "no sensor, no test value: simulated sun")
+check(s.solar_reading(now) == (0.0, "NONE"), "no sensor, no test value: NO reading (no made-up sun)")
+a = s.solar_advice(now)
+check(a["level"] == "NONE" and a["source"] == "NONE" and a["w"] == 0 and "not connected" in a["message"] and not a["good"], "advice says there is no sensor, it does not invent sunlight")
+import cooker.simulator as _sim
+_sim.SOLAR_SIM_FALLBACK = True
+check(s.solar_reading(now)[1] == "SIM" and s.solar_advice(now)["level"] in ("HIGH", "MEDIUM", "LOW", "LOW"), "SOLAR_SIM_FALLBACK=1 brings the demo sun back")
+_sim.SOLAR_SIM_FALLBACK = False
 s.feed_sensor(700, now)
 check(s.solar_reading(now + 5) == (700.0, "SENSOR"), "a fresh sensor reading is used")
-check(s.solar_reading(now + SOLAR_SENSOR_MAX_AGE + 1)[1] == "SIM", "a stale sensor reading is ignored (falls back to the model)")
+check(s.solar_reading(now + SOLAR_SENSOR_MAX_AGE + 1) == (0.0, "NONE"), "a stale sensor reading is ignored: back to 'no sensor'")
 s.set_solar(100)
 check(s.solar_reading(now + 5) == (100.0, "MANUAL"), "test value beats the sensor")
 s.set_solar("auto")
 check(s.solar_reading(now + 5)[1] == "SENSOR", "'auto' hands control back to the sensor")
 s2 = SmartCooker.from_dict(s.to_dict())
 check(s2.solar_sensor == 700.0 and s2.solar_manual is None, "sensor reading survives save / load")
-check(SmartCooker.from_dict({}).solar_advice()["level"] in ("HIGH", "MEDIUM", "LOW"), "cookers saved before this upgrade still load")
+check(SmartCooker.from_dict({}).solar_advice()["level"] == "NONE", "cookers saved before this upgrade still load")
 
 # --- 3. the API + the device endpoint ----------------------------------------------------------------
 User = get_user_model()
@@ -131,6 +139,77 @@ check(c["trials"] == 10 and c["last_report"]["number"] == 2 and (c["last_report"
 check(near(c["last_report"]["kwh"], 2.5, 0.001), "report #2 uses its own 5 cooks (2.50 kWh)")
 check(near(c["total"]["kwh"], 4.5, 0.001), "running total covers all 10 trials")
 check(charcoal.summary(ua.pk)["trials"] == 0, "accounts are counted separately")
+
+# --- 4b. solar-cell sensor: millivolts -> W/m2, calibration ---------------------------------------------
+from cooker.simulator import SOLAR_CELL_WM2_PER_MV, SOLAR_MAX_MV
+t0 = time.time()
+s = SmartCooker()
+check(near(s.cell_factor(), SOLAR_CELL_WM2_PER_MV, 1e-9), "an uncalibrated cooker uses the default factor")
+s.feed_sensor(mv=100.0, now=t0)
+check(near(s.solar_reading(t0 + 1)[0], 100.0 * SOLAR_CELL_WM2_PER_MV, 0.01) and s.solar_reading(t0 + 1)[1] == "SENSOR", "millivolts become W/m2 with the default factor")
+s.feed_sensor(mv=-3.0, now=t0)
+check(s.solar_reading(t0 + 1)[0] == 0.0, "slightly negative night-time noise reads as 0")
+for bad in (-50, SOLAR_MAX_MV + 1, "abc", float("nan")):
+    try: s.feed_sensor(mv=bad, now=t0); ok = False
+    except ValueError: ok = True
+    check(ok, "bad millivolt value %r is refused" % (bad,))
+try: s.feed_sensor(); ok = False
+except ValueError: ok = True
+check(ok, "a reading with neither mv nor solar is refused")
+s.feed_sensor(700, t0)
+check(s.solar_reading(t0 + 1)[0] == 700.0, "the old {'solar': W/m2} reading still works")
+
+s.feed_sensor(mv=120.0, now=t0)
+ok, msg = s.calibrate_solar(800, now=t0 + 5)
+check(ok and near(s.solar_cal, 800 / 120.0, 0.001), "calibrating to 800 W/m2 at 120 mV gives factor 6.667")
+check(near(s.solar_reading(t0 + 6)[0], 800.0, 0.5), "the dashboard value follows the new factor at once")
+s.feed_sensor(mv=60.0, now=t0 + 10)
+check(near(s.solar_reading(t0 + 11)[0], 400.0, 0.5), "later readings use the calibrated factor")
+adv = s.solar_advice(t0 + 11)
+check(adv["calibrated"] is True and near(adv["mv"], 60.0, 0.01) and near(adv["factor"], 800 / 120.0, 0.001), "advice reports mv, factor and calibrated")
+s2 = SmartCooker.from_dict(s.to_dict())
+check(near(s2.solar_cal, s.solar_cal, 1e-9) and s2.solar_mv == 60.0, "calibration survives save / load")
+check(s2.solar_advice(t0 + 11)["calibrated"] is True, "...and a reloaded cooker is still calibrated")
+check(s.calibrate_solar("default", now=t0 + 12)[0] and s.solar_cal is None and near(s.cell_factor(), SOLAR_CELL_WM2_PER_MV, 1e-9), "'default' removes the calibration")
+
+s = SmartCooker()
+ok, msg = s.calibrate_solar(800, now=t0)
+check(ok is False and "no live" in msg, "cannot calibrate without a live reading")
+s.feed_sensor(mv=2.0, now=t0)
+ok, msg = s.calibrate_solar(800, now=t0 + 1)
+check(ok is False and "stronger sun" in msg and s.solar_cal is None, "cannot calibrate in the dark (under 5 mV)")
+s.feed_sensor(mv=100.0, now=t0)
+ok, msg = s.calibrate_solar(800, now=t0 + SOLAR_SENSOR_MAX_AGE + 5)
+check(ok is False and "no live" in msg, "cannot calibrate from a stale reading")
+for bad in ("banana", 0, -5, 99999):
+    try: s.calibrate_solar(bad, now=t0 + 1); ok = False
+    except ValueError: ok = True
+    check(ok, "bad calibration reference %r is refused" % (bad,))
+s.feed_sensor(mv=5.0, now=t0 + 1)                      # 5 mV is enough signal to calibrate...
+try: s.calibrate_solar(1400, now=t0 + 2); ok = False   # ...but 1400 W/m2 / 5 mV = 280 W/m2 per mV is absurd
+except ValueError: ok = True
+check(ok and s.solar_cal is None, "a crazy factor (wrong resistor / wiring) is refused and not stored")
+
+# API: the device posts millivolts, the owner calibrates through the command API
+eve, ue, ce = login("eve")
+r = post_sensor(ce.pk, {"mv": 100.0}, key=ce.device_key)
+check(r.status_code == 200 and near(r.json()["solar"], 100 * SOLAR_CELL_WM2_PER_MV, 1) and r.json()["mv"] == 100.0, "device posts millivolts -> server converts to W/m2")
+st = state(eve, ce.pk)["solar"]
+check(st["source"] == "SENSOR" and st["mv"] == 100.0 and st["calibrated"] is False, "owner sees the millivolts and 'not calibrated'")
+check(post_sensor(ce.pk, {"mv": 99999}, key=ce.device_key).status_code == 400, "absurd millivolts -> 400")
+check(post_sensor(ce.pk, {"mv": "x"}, key=ce.device_key).status_code == 400, "non-numeric millivolts -> 400")
+check(post_sensor(ce.pk, {"mv": 100.0}).status_code == 401, "millivolts without a device key -> 401")
+r = cmd(eve, ce.pk, "solar_cal", 650)
+check(r.status_code == 200 and near(r.json()["solar"]["w"], 650, 1) and r.json()["solar"]["calibrated"], "calibrate command: 100 mV = 650 W/m2 -> factor 6.5")
+check(post_sensor(ce.pk, {"mv": 50.0}, key=ce.device_key).json()["solar"] == 325.0, "after calibration the device's next reading uses the new factor")
+check(cmd(eve, ce.pk, "solar_cal", "banana").status_code == 400, "bad calibration value -> 400")
+check(cmd(eve, ce.pk, "solar_cal", "default").status_code == 200 and not state(eve, ce.pk)["solar"]["calibrated"], "'default' command resets the calibration")
+cmd(eve, ce.pk, "solar", "auto")
+ce.refresh_from_db(); d = dict(ce.state_data); d["solar_sensor_at"] -= SOLAR_SENSOR_MAX_AGE + 30; ce.state_data = d; ce.save()   # the reading is now stale
+check(cmd(eve, ce.pk, "solar_cal", 800).status_code == 409, "calibrating without a live sensor -> 409 with an explanation")
+frank, uf, cf = login("frank")
+check(cmd(frank, cf.pk, "solar_cal", 800).status_code == 409 and state(frank, cf.pk)["solar"]["calibrated"] is False, "one user's calibration never touches another cooker")
+check(frank.post(f"/c/{ce.pk}/api/command", data=json.dumps({"command": "solar_cal", "value": "default"}), content_type="application/json").status_code == 404, "no one can calibrate another user's cooker")
 
 # --- 5. end to end: five real cooks through the API -----------------------------------------------------
 cmd(alice, ca.pk, "food", "rice"); cmd(alice, ca.pk, "speed", 20)

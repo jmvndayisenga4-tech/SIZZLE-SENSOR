@@ -8,16 +8,22 @@
   3. replays the elapsed real time, lets the caller read/command the simulator,
   4. books every cook that ended (cost at the REG tariff) and saves the new state if anything changed.
 """
+import os
 import threading
 from contextlib import contextmanager
 
 from django.db import connection, transaction
+from django.utils import timezone
 
 from .models import Cooker
 from .simulator import SmartCooker
 
 _locks = {}
 _guard = threading.Lock()
+
+# A cooker that is only being watched (polled) is written to the database at most this often (seconds).
+# Its state is rebuilt from the last saved state + the real time that passed, so nothing is lost.
+SAVE_EVERY = float(os.environ.get("COOKER_SAVE_EVERY", "15"))
 
 
 _sqlite_lock = threading.Lock()
@@ -50,6 +56,7 @@ class Handle:
 
         for d in list(cooks):
             record_cook(self.obj, d)
+        self.sim.booked = int(getattr(self.sim, "booked", 0)) + len(cooks)
         self.sim.finished_cooks = []
         self.dirty = True
 
@@ -62,8 +69,27 @@ def open_cooker(user, pk):
 
 
 @contextmanager
+def open_cooker_readonly(user, pk):
+    """For polling (page refreshes, the My cookers list): no lock, no transaction and normally no write.
+
+    That is 1 database query instead of 4+ (and no waiting behind other requests). If something has to be
+    written (a cook just ended and must be billed, or the periodic save is due) it falls back to
+    ``open_cooker``, which does it safely under the lock. Never use this to change the cooker.
+    """
+    obj = Cooker.objects.get(pk=pk, owner=user)
+    sim = SmartCooker.from_dict(obj.state_data)
+    sim.advance()
+    due = (timezone.now() - obj.updated_at).total_seconds() >= SAVE_EVERY
+    if sim.finished_cooks or due:
+        with _open(pk, owner=user) as handle:
+            yield handle
+        return
+    yield Handle(obj, sim, False)
+
+
+@contextmanager
 def open_cooker_by_key(pk, key):
-    """Same, for a device (the pyranometer) that proves itself with the cooker's device key."""
+    """Same, for a device (the solar-cell sensor) that proves itself with the cooker's device key."""
     if not key:
         raise Cooker.DoesNotExist
     with _open(pk, device_key=key) as handle:

@@ -31,7 +31,14 @@ def _block(trials, kwh, solar_cost):
             "saved": round(cost - solar_cost, 2)}
 
 
-def summary(owner_id):
+def summary(owner_id, token=0):
+    """Charcoal report for an account. Kept a few seconds like the cost figures (see tariff.cached)."""
+    from . import tariff
+    return tariff.cached("ss:charcoal:%s:%s:%s" % (owner_id, tariff.owner_stamp(owner_id), token),
+                         lambda: _summary(owner_id))
+
+
+def _summary(owner_id):
     per = max(1, int(settings.TRIALS_PER_REPORT))
     qs = CookSession.objects.filter(owner_id=owner_id, reason__in=COUNTED_REASONS)
     agg = qs.aggregate(n=Count("pk"), kwh=Sum("kwh"), cost=Sum("cost"))

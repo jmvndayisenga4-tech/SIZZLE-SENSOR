@@ -17,11 +17,67 @@ production (Render / Railway / Fly / a VPS):
     REG_VAT_PERCENT           VAT added on top of the tariff (default 0 = tariff shown VAT-exclusive)
     REG_TARIFF_LABEL          text shown next to the cost on the dashboard
     BILLING_TIME_ZONE         month boundaries for the tariff blocks (default Africa/Kigali)
+
+On your own computer these settings are also read from a ``.env`` file (or ``env.local.txt``) next to
+manage.py, so ``python manage.py runserver`` uses your online (Neon) database without any extra steps.
+Real environment variables (Vercel / Render dashboard, ``$env:...``) always win over the file.
 """
 import os
+import sys
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+
+def _clean_database_url(value):
+    """Accept what Neon's Connect box gives: ``postgresql://...`` or ``psql 'postgresql://...'``, quoted or not."""
+    value = (value or "").strip()
+    if value.lower().startswith("psql"):
+        value = value[4:].strip()
+    return value.strip().strip("'\"").strip()
+
+
+def _load_env_files(base=BASE_DIR):
+    """Read KEY=VALUE lines from ``.env`` then ``env.local.txt`` into os.environ.
+
+    * Variables that are already set in the real environment are never overwritten.
+    * An explicit ``DJANGO_DB_PATH`` (a local SQLite file, used by the test scripts) means "use that
+      file", so ``DATABASE_URL`` from the files is ignored then: tests can never touch the online database.
+    * ``DJANGO_SKIP_DOTENV=1`` turns the file loading off completely.
+    Returns the names of the variables that were loaded.
+    """
+    if os.environ.get("DJANGO_SKIP_DOTENV") == "1":
+        return []
+    loaded = []
+    for name in (".env", "env.local.txt"):
+        try:
+            text = (Path(base) / name).read_text(encoding="utf-8-sig")
+        except OSError:
+            continue
+        for line in text.splitlines():
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            if line.lower().startswith("export "):
+                line = line[7:].strip()
+            key, _, value = line.partition("=")
+            key, value = key.strip(), value.strip()
+            if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+                value = value[1:-1]
+            if not key or key in os.environ:
+                continue
+            if key == "DATABASE_URL":
+                if os.environ.get("DJANGO_DB_PATH"):
+                    continue
+                value = _clean_database_url(value)
+            os.environ[key] = value
+            loaded.append(key)
+    return loaded
+
+
+ENV_FILE_KEYS = _load_env_files()
+# On your own computer: ``manage.py runserver`` or ``serve_local.py`` (plain http, same Wi-Fi as your phone).
+DEV_SERVER = "runserver" in sys.argv or os.environ.get("DJANGO_DEV_SERVER") == "1"
 
 
 def _env_list(name, default=""):
@@ -78,7 +134,9 @@ TEMPLATES = [
 ]
 
 def _database():
-    url = os.environ.get("DATABASE_URL", "")
+    url = _clean_database_url(os.environ.get("DATABASE_URL", ""))
+    if os.environ.get("DJANGO_LOCAL_DB") == "1":
+        url = ""        # test on this computer with the local SQLite file, even though DATABASE_URL is set
     if url.startswith(("postgres://", "postgresql://")):
         from urllib.parse import parse_qsl, unquote, urlparse
 
@@ -100,6 +158,10 @@ def _database():
             # pgbouncer "-pooler" hosts (Neon) do not support server-side cursors
             "DISABLE_SERVER_SIDE_CURSORS": "-pooler" in host,
         }
+    if url:
+        # Never fall back to a local SQLite file by mistake: that would hide every online account.
+        raise RuntimeError("DATABASE_URL must start with postgresql:// (copy it from Neon: Dashboard -> Connect). "
+                           "It starts with %r instead." % url.split(":")[0][:20])
     import django
 
     options = {"timeout": 20}          # seconds a writer waits for the database file
@@ -117,12 +179,23 @@ def _database():
 
 DATABASES = {"default": _database()}
 
+if os.environ.get("RUN_MAIN") != "true":      # once, not again in the auto-reloader's second process
+    _db = DATABASES["default"]
+    print("Sizzle Sense database: %s%s" % (
+        ("PostgreSQL at %s (online)" % _db["HOST"]) if "postgresql" in _db["ENGINE"]
+        else ("SQLite file %s (local only: accounts made online are NOT here)" % _db["NAME"]),
+        ("  [settings read from .env]" if ENV_FILE_KEYS else "")))
+
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
+
+# Keep sessions and the dashboard's short-lived figures in memory: no database query per request for them.
+CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache", "LOCATION": "sizzle"}}
+SESSION_ENGINE = "django.contrib.sessions.backends.cached_db"
 
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "home"
@@ -131,9 +204,13 @@ ALLOW_SIGNUP = os.environ.get("DJANGO_ALLOW_SIGNUP", "1") == "1"   # "0" = only 
 REQUIRE_APPROVAL = os.environ.get("DJANGO_REQUIRE_APPROVAL", "1") == "1"   # new sign-ups wait for an admin
 MAX_COOKERS_PER_USER = int(os.environ.get("MAX_COOKERS_PER_USER", "5"))
 
-# Cookies only travel over HTTPS in production.
-SESSION_COOKIE_SECURE = not DEBUG
-CSRF_COOKIE_SECURE = not DEBUG
+# Cookies only travel over HTTPS in production. Not on your own computer (runserver is plain http, and
+# a phone on the same Wi-Fi opens http://192.168.x.x), even if the .env file says DJANGO_DEBUG=0.
+SESSION_COOKIE_SECURE = not DEBUG and not DEV_SERVER
+CSRF_COOKIE_SECURE = SESSION_COOKIE_SECURE
+# Serve /static/ straight from the app folders when running locally, so no collectstatic is needed.
+WHITENOISE_USE_FINDERS = DEBUG or DEV_SERVER
+WHITENOISE_AUTOREFRESH = DEV_SERVER
 
 # --- Electricity cost: REG (Rwanda Energy Group) residential tariff, VAT exclusive ---------------
 # Blocks restart every calendar month for each account: the first 20 kWh cost 89 RWF/kWh, the

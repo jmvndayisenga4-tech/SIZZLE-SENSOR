@@ -28,9 +28,22 @@
   };
   var MODES = ["AUTO", "MANUAL", "SEMI"];
 
-  var readyModal = new bootstrap.Modal($("readyModal"));
+  /* Bootstrap and Chart.js are served from /static/cooker/vendor/. If one still fails to load (blocked,
+     broken cache) the page must keep working: only the pop-up / charts are simplified. */
+  var HAS_BS = typeof bootstrap !== "undefined";
+  var HAS_CHART = typeof Chart !== "undefined";
   var toastEl = $("toast");
-  var toastObj = new bootstrap.Toast(toastEl, { delay: 2000 });
+  var toastObj = HAS_BS ? new bootstrap.Toast(toastEl, { delay: 2000 }) : {
+    show: function () {
+      toastEl.classList.add("show");
+      clearTimeout(this.t);
+      this.t = setTimeout(function () { toastEl.classList.remove("show"); }, 2000);
+    }
+  };
+  var readyModal = HAS_BS ? new bootstrap.Modal($("readyModal")) : {
+    show: function () { toast("\u2705 Cooking is done"); },
+    hide: function () {}
+  };
 
   function toast(msg, isErr) {
     $("toastBody").textContent = msg;
@@ -63,32 +76,75 @@
     });
   }
 
-  function setBusy(b) {
-    ["startBtn", "stopBtn", "resetBtn", "pressureBtn"].forEach(function (id) { $(id).disabled = b; });
-    document.querySelectorAll(".chip").forEach(function (c) { c.disabled = b; });
+  /* ---------- commands ----------
+     Every press is shown on the screen at once, put in a queue and sent to the server one after the other, in
+     the order pressed. Nothing is disabled and no press is lost while the server is still busy with the
+     previous one (with a far-away database that can take a second or two). A thin bar at the top of the page
+     shows that something is still being saved. If the server refuses a press, the rest of the queue is dropped
+     and the screen goes back to what the server really has. */
+  var queue = [], flight = null, needSync = false;
+  var SETTINGS = { food: 1, mode: 1, quantity: 1, speed: 1, power: 1, target: 1, pressure: 1, solar: 1, solar_cal: 1 };
+
+  function busyUI() { return inflight || queue.length > 0; }
+  function markSaving() { document.body.setAttribute("data-saving", busyUI() ? "1" : "0"); }
+
+  function preview(cmd, value) {                 // show the choice now; the server's answer confirms it
+    if (cmd === "food") {
+      document.querySelectorAll("[data-food]").forEach(function (c) { c.classList.toggle("on", c.dataset.food === value); });
+    } else if (cmd === "mode") {
+      document.querySelectorAll("[data-mode]").forEach(function (c) { c.classList.toggle("on", c.dataset.mode === value); });
+    } else if (cmd === "quantity") {
+      var q = $("qtyInput");
+      if (q && document.activeElement !== q) q.value = Number(value).toFixed(2);
+      document.querySelectorAll("#qtyPresets button").forEach(function (b) {
+        b.classList.toggle("active", Math.abs(parseFloat(b.dataset.kg) - Number(value)) < 0.005);
+      });
+    } else if (cmd === "pressure") {
+      $("pressureTxt").textContent = value ? "on" : "off";
+    }
   }
 
-  /* ---------- commands ---------- */
   function send(cmd, value) {
-    if (inflight) return;
-    inflight = true; setBusy(true);
+    var last = queue[queue.length - 1];
+    if (SETTINGS[cmd] && last && last.cmd === cmd) {
+      last.value = value;                        // the same setting pressed again before it was sent: newest wins
+    } else if (!SETTINGS[cmd] && ((flight && flight.cmd === cmd) || queue.some(function (q) { return q.cmd === cmd; }))) {
+      return;                                    // double click on Start / Stop / Reset
+    } else {
+      queue.push({ cmd: cmd, value: value });
+    }
+    preview(cmd, value);
+    markSaving();
+    pump();
+  }
+
+  function pump() {
+    if (inflight || !queue.length) return;
+    flight = queue.shift(); inflight = true; markSaving();
+    var cmd = flight.cmd;
+    var ctl = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 25000);     // never wait for ever
     fetch(COMMAND_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-CSRFToken": CSRF },
       credentials: "same-origin",
-      body: JSON.stringify({ command: cmd, value: value })
+      signal: ctl ? ctl.signal : undefined,
+      body: JSON.stringify({ command: cmd, value: flight.value })
     }).then(function (r) {
       if (r.status === 401) { location.reload(); }   // session expired -> login page
       return r.json().then(function (j) { return { ok: r.ok, j: j }; });
     }).then(function (res) {
       if (!res.ok || res.j.ok === false) throw new Error(res.j.error || "request failed");
       toast("✓ " + (res.j.message || cmd));
-      if (res.j.state) render(res.j);
+      lastCmdDone = Date.now();
+      if (res.j.state && queue.length === 0) render(res.j);   // while more presses wait, keep showing the user's choice
     }).catch(function (e) {
-      toast("⚠ " + e.message, true);
-      poll();
+      toast("⚠ " + (e && e.name === "AbortError" ? "The server took too long, please try again" : e.message), true);
+      queue.length = 0; needSync = true;
     }).then(function () {
-      inflight = false; setBusy(false);
+      clearTimeout(timer); inflight = false; flight = null; markSaving();
+      if (queue.length) pump();
+      else if (needSync) { needSync = false; poll(); }
     });
   }
 
@@ -194,21 +250,28 @@
       money(c.this_kwh, 3) + " kWh = " + money(c.this_cook, 2) + " " + c.currency;
   }
 
-  /* ---------- pyranometer (solar intensity) ---------- */
+  /* ---------- solar-cell sensor (solar intensity) ---------- */
   function renderSolar(s, dev) {
     var card = $("solarCard");
     if (!card || !s) return;
     card.dataset.level = s.level;
-    $("solarVal").textContent = s.w;
-    $("solarLevel").textContent = s.level;
-    $("solarSrc").textContent = s.source === "SENSOR" ? "live sensor" : s.source === "MANUAL" ? "test value" : "simulated sun";
-    $("solarBar").style.width = Math.min(100, s.w / 1200 * 100) + "%";
+    var none = s.source === "NONE";                      // nothing connected: show no number at all
+    $("solarVal").textContent = none ? "--" : s.w;
+    $("solarLevel").textContent = none ? "NO SENSOR" : s.level;
+    $("solarSrc").textContent = s.source === "SENSOR" ? "solar cell (live)" : s.source === "MANUAL" ? "test value" :
+      s.source === "SIM" ? "simulated sun" : "no sensor";
+    $("solarBar").style.width = none ? "0%" : Math.min(100, s.w / 1200 * 100) + "%";
     $("solarMsg").textContent = s.message;
     document.querySelectorAll("[data-solar]").forEach(function (b) {
       var on = b.dataset.solar === "auto" ? s.source !== "MANUAL" : (s.source === "MANUAL" && String(s.w) === b.dataset.solar);
       b.classList.toggle("on", on);
     });
     if (dev) { $("devUrl").textContent = dev.url; $("devKey").textContent = dev.key; }
+    if ($("cellMv")) {
+      $("cellMv").textContent = s.mv === null || s.mv === undefined ? "--" : s.mv;
+      $("cellFactor").textContent = s.factor;
+      $("cellCal").textContent = s.calibrated ? "calibrated for this cell" : "default factor";
+    }
   }
 
   /* ---------- charcoal saved vs solar energy (report every 5 trials) ---------- */
@@ -354,7 +417,7 @@
       }
     }
 
-    if (!SIMPLE) drawCharts(st.history || []);
+    if (!SIMPLE && HAS_CHART) drawCharts(st.history || []);
 
     if (st.ready && !readyShown) {
       readyShown = true;
@@ -372,15 +435,32 @@
     $("netTxt").textContent = on ? "live" : "offline";
   }
 
+  /* One poll at a time: the next one is scheduled only after the previous answer arrived, and never sooner
+     than the last answer took. With a slow connection or a far-away database the page therefore slows down
+     by itself instead of piling up requests (which made every button wait behind them). */
+  var pollTimer = null, pollBusy = false, lastCmdDone = 0;
+  function schedulePoll(ms) { clearTimeout(pollTimer); pollTimer = setTimeout(poll, ms); }
   function poll() {
-    if (document.hidden) return;   // save phone battery
+    clearTimeout(pollTimer);
+    if (document.hidden) { schedulePoll(POLL_MS * 4); return; }   // save phone battery
+    if (pollBusy) return;
+    pollBusy = true;
+    var t0 = Date.now();
     fetch(STATE_URL, { cache: "no-store", credentials: "same-origin" })
       .then(function (r) {
         if (r.status === 401) { location.reload(); throw new Error("login required"); }
         return r.json();
       })
-      .then(function (j) { if (j && j.ok === false) throw new Error(j.error); render(j); setOnline(true); pollFails = 0; })
-      .catch(function () { if (++pollFails >= 3) setOnline(false); });
+      .then(function (j) {
+        if (j && j.ok === false) throw new Error(j.error);
+        if (t0 >= lastCmdDone && !busyUI()) render(j);   // never overwrite a press that is still being saved
+        setOnline(true); pollFails = 0;
+      })
+      .catch(function () { if (++pollFails >= 3) setOnline(false); })
+      .then(function () {
+        pollBusy = false;
+        schedulePoll(Math.max(POLL_MS, Math.min(4000, Date.now() - t0)));
+      });
   }
 
   /* ---------- init ---------- */
@@ -390,6 +470,16 @@
     document.querySelectorAll("[data-solar]").forEach(function (b) {
       b.addEventListener("click", function () { send("solar", b.dataset.solar); });
     });
+    if ($("calBtn")) {
+      var doCal = function () {
+        var v = $("calRef").value.trim();
+        if (!v) { toast("\u26a0 Type the true sunlight in W/m\u00b2 first", true); return; }
+        send("solar_cal", v);
+      };
+      $("calBtn").addEventListener("click", doCal);
+      $("calRef").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); doCal(); } });
+      $("calReset").addEventListener("click", function () { send("solar_cal", "default"); });
+    }
     document.querySelectorAll("[data-copy]").forEach(function (b) {
       b.addEventListener("click", function () {
         var txt = $(b.dataset.copy).textContent;
@@ -421,9 +511,9 @@
     $("qtyInput").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); setAmount(); } });
     $("qtyInput").addEventListener("change", setAmount);
 
-    if (SIMPLE) {
+    if (SIMPLE || !HAS_CHART) {
       $("charts").classList.add("d-none");
-      $("simpleNote").classList.remove("d-none");
+      if (SIMPLE) $("simpleNote").classList.remove("d-none");
     } else {
       makeChart("tempChart", "#e94560", 20, 130);
       makeChart("energyChart", "#f1c40f", 0, ENERGY_CAP);
@@ -433,7 +523,6 @@
     document.addEventListener("visibilitychange", function () { if (!document.hidden) poll(); });
 
     poll();
-    setInterval(poll, POLL_MS);
 
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register(SW_URL).catch(function () {});

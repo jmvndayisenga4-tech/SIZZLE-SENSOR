@@ -2,6 +2,7 @@ import os, re, sys, json, time, threading, tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 tmp = tempfile.mkdtemp()
 os.environ["DJANGO_DB_PATH"] = os.path.join(tmp, "t.sqlite3")
+os.environ["DJANGO_SKIP_DOTENV"] = "1"      # never read .env: tests use their own throw-away database
 os.environ["DJANGO_REQUIRE_APPROVAL"] = "0"
 os.environ["DJANGO_SETTINGS_MODULE"] = "sizzle_project.settings"
 import django; django.setup()

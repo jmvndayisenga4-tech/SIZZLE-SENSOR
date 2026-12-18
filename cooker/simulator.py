@@ -26,11 +26,27 @@ AMBIENT_TEMP = 24.0            # room temperature (deg C)
 HISTORY_LEN = 180              # ~90 s of samples at 0.5 s/tick
 MAX_CATCHUP_SECONDS = 4 * 3600  # never replay more than this after a long absence
 
-# Pyranometer (solar intensity in W/m2). Advice only: it never blocks or slows a cook.
+# Solar intensity in W/m2, measured by a small solar cell (PV panel) used as a light sensor.
+# Advice only: it never blocks or slows a cook.
 SOLAR_HIGH_WM2 = float(os.environ.get("SOLAR_HIGH_WM2", "600"))    # at/above: good time to cook
 SOLAR_LOW_WM2 = float(os.environ.get("SOLAR_LOW_WM2", "300"))      # below: too weak for hard food
 SOLAR_SENSOR_MAX_AGE = float(os.environ.get("SOLAR_SENSOR_MAX_AGE", "120"))   # seconds a reading stays fresh
 SOLAR_MAX_WM2 = 1500.0                                              # sanity limit for readings
+# With no sensor connected (and no test button pressed) the dashboard says "no sensor". Set
+# SOLAR_SIM_FALLBACK=1 to show a made-up sun based on the time of day instead (demo mode).
+SOLAR_SIM_FALLBACK = os.environ.get("SOLAR_SIM_FALLBACK", "0") == "1"
+
+# Solar-cell sensor: a small PV panel across a low-value shunt resistor works almost like a short
+# circuit, so the shunt voltage is proportional to the sunlight. The ESP32 posts that raw voltage in
+# millivolts and the server turns it into W/m2:   W/m2 = millivolts x factor.
+#   factor = 1 / (Isc_amps x shunt_ohms)   (Isc = short-circuit current on the panel label, at 1000 W/m2)
+# With the shunt chosen as 0.15 V / Isc the cell gives 150 mV in full sun, so the factor is 6.67
+# whatever the panel. Each cell differs by a few percent: calibrate it once from the dashboard.
+SOLAR_CELL_WM2_PER_MV = float(os.environ.get("SOLAR_CELL_WM2_PER_MV", "6.67"))   # default factor
+SOLAR_MAX_MV = 600.0           # the ADS1115 (gain 8) cannot measure more; anything above is a wiring fault
+SOLAR_MV_NOISE = 10.0          # slightly negative readings at night are noise (treated as 0), not errors
+SOLAR_CAL_MIN_MV = 5.0         # need at least this much signal to calibrate (not at night)
+SOLAR_CAL_RANGE = (0.5, 60.0)  # a factor outside this means a wrong shunt / wiring: refuse it
 HARD_FOODS = ("beans", "maize", "cassava")
 
 # Per food: label/icon, base cook time (min) and temperature for the reference batch ``ref_kg``,
@@ -140,9 +156,12 @@ class SmartCooker:
         self.ready_reason = None
         self.cook_open = False         # True from start() until that cook ends (billing)
         self.finished_cooks = []       # ended cooks waiting to be written to the database
+        self.booked = 0                # how many cooks of this cooker were written to the database so far
         self.solar_manual = None       # W/m2 typed with the test buttons (None = not used)
-        self.solar_sensor = None       # last W/m2 posted by the real pyranometer
+        self.solar_sensor = None       # last W/m2 from the real solar-cell sensor
         self.solar_sensor_at = None    # when it was posted (epoch seconds)
+        self.solar_mv = None           # last raw millivolts posted by the solar-cell sensor
+        self.solar_cal = None          # this cooker's calibration factor (W/m2 per mV); None = default
         self.history = deque(maxlen=HISTORY_LEN)
         self._last_tick = time.time()
 
@@ -267,7 +286,7 @@ class SmartCooker:
         "temperature", "energy", "elapsed", "cooking_seconds", "remaining",
         "should_shutdown", "started_at", "ready_at", "ready_reason",
         "cook_open", "finished_cooks", "quantity_kg", "energy_budget",
-        "solar_manual", "solar_sensor", "solar_sensor_at",
+        "solar_manual", "solar_sensor", "solar_sensor_at", "solar_mv", "solar_cal", "booked",
     )
 
     def to_dict(self):
@@ -329,7 +348,7 @@ class SmartCooker:
             self._last_tick = now
             return True
 
-    # -- pyranometer ---------------------------------------------------------
+    # -- solar-cell sensor ---------------------------------------------------
     @staticmethod
     def _sun_model(now):
         """No sensor yet: clear-sky estimate from the time of day (about 1000 W/m2 at noon)."""
@@ -340,21 +359,28 @@ class SmartCooker:
         return 1000.0 * math.sin(math.pi * (hour - 6.0) / 12.0)
 
     def solar_reading(self, now=None):
-        """(W/m2, source). Source: MANUAL = test buttons, SENSOR = real pyranometer, SIM = time-of-day model."""
+        """(W/m2, source). Source: MANUAL = test buttons, SENSOR = real solar-cell sensor, SIM = time-of-day
+        model (only when SOLAR_SIM_FALLBACK=1), NONE = nothing connected (0 W/m2, shown as 'no sensor')."""
         now = time.time() if now is None else now
         with self.lock:
             if self.solar_manual is not None:
                 return float(self.solar_manual), "MANUAL"
             if self.solar_sensor is not None and self.solar_sensor_at and now - self.solar_sensor_at <= SOLAR_SENSOR_MAX_AGE:
                 return float(self.solar_sensor), "SENSOR"
-            return self._sun_model(now), "SIM"
+            if SOLAR_SIM_FALLBACK:
+                return self._sun_model(now), "SIM"
+            return 0.0, "NONE"
 
     def solar_advice(self, now=None):
         """Reading + the plain-language message for the food that is selected."""
         w, source = self.solar_reading(now)
         with self.lock:
             food = FOODS[self.current_food]
-            if w >= SOLAR_HIGH_WM2:
+            if source == "NONE":
+                level = "NONE"
+                msg = ("No sunlight reading: the solar-cell sensor is not connected or has stopped sending. "
+                       "Cooking is not blocked. Connect the sensor, or press a test button to try a sun level.")
+            elif w >= SOLAR_HIGH_WM2:
                 level = "HIGH"
                 msg = "Solar intensity is high please cook because the power [radiation] is high to cook."
             elif w < SOLAR_LOW_WM2:
@@ -367,23 +393,89 @@ class SmartCooker:
                 level = "MEDIUM"
                 msg = ("Solar intensity is moderate - soft food (rice, potato) is fine; hard food "
                        "(beans, maize, cassava) will be slow, so wait for stronger sun if you can.")
+            fresh = (self.solar_sensor_at is not None and
+                     (time.time() if now is None else now) - self.solar_sensor_at <= SOLAR_SENSOR_MAX_AGE)
             return {"w": int(round(w)), "source": source, "level": level, "message": msg,
+                    "mv": (round(self.solar_mv, 2) if self.solar_mv is not None and fresh else None),
+                    "factor": round(self.cell_factor(), 4), "calibrated": self.solar_cal is not None,
                     "high": SOLAR_HIGH_WM2, "low": SOLAR_LOW_WM2, "max": SOLAR_MAX_WM2,
                     "hard_food": bool(food["hard"]),
                     "good": level == "HIGH" or (level == "MEDIUM" and not food["hard"])}
 
-    def feed_sensor(self, watts, now=None):
-        """Store a reading from the real pyranometer (called by the device endpoint)."""
-        try:
-            w = float(watts)
-        except (TypeError, ValueError):
-            raise ValueError("solar must be a number (W/m2)")
-        if not (w == w) or w < 0 or w > SOLAR_MAX_WM2:
-            raise ValueError("solar must be between 0 and %g W/m2" % SOLAR_MAX_WM2)
+    def cell_factor(self):
+        """W/m2 per millivolt for this cooker's solar cell (its own calibration, else the default)."""
+        f = self.solar_cal
+        if isinstance(f, (int, float)) and f == f and SOLAR_CAL_RANGE[0] <= f <= SOLAR_CAL_RANGE[1]:
+            return float(f)
+        return SOLAR_CELL_WM2_PER_MV
+
+    def feed_sensor(self, watts=None, now=None, mv=None):
+        """Store a reading from the real solar-cell sensor (called by the device endpoint).
+
+        The device normally sends ``mv`` (raw millivolts across the shunt resistor) and the server
+        converts it with this cooker's calibration factor. ``watts`` (W/m2, already converted by the
+        device) is still accepted, so older sketches keep working.
+        """
+        mv_val = None
+        if mv is not None:
+            try:
+                mv_val = float(mv)
+            except (TypeError, ValueError):
+                raise ValueError("mv must be a number (millivolts across the shunt)")
+            if not (mv_val == mv_val) or mv_val < -SOLAR_MV_NOISE or mv_val > SOLAR_MAX_MV:
+                raise ValueError("mv must be between 0 and %g (check the solar-cell wiring)" % SOLAR_MAX_MV)
+            mv_val = max(0.0, mv_val)
         with self.lock:
+            if watts is not None:
+                try:
+                    w = float(watts)
+                except (TypeError, ValueError):
+                    raise ValueError("solar must be a number (W/m2)")
+            elif mv_val is not None:
+                w = mv_val * self.cell_factor()
+            else:
+                raise ValueError("send \"mv\" (millivolts from the solar cell) or \"solar\" (W/m2)")
+            if not (w == w) or w < 0 or w > SOLAR_MAX_WM2:
+                raise ValueError("solar must be between 0 and %g W/m2" % SOLAR_MAX_WM2)
             self.solar_sensor = w
             self.solar_sensor_at = time.time() if now is None else now
+            self.solar_mv = mv_val
             return True, "solar=%d" % int(round(w))
+
+    def calibrate_solar(self, value, now=None):
+        """Calibrate the solar cell. A number = the true W/m2 right now (from a reference: a borrowed
+        pyranometer, a weather service...); 'default' goes back to the standard factor."""
+        text = str(value).strip().lower()
+        now = time.time() if now is None else now
+        with self.lock:
+            if text in ("default", "reset", "auto", "", "none", "null"):
+                self.solar_cal = None
+                self._restate_sensor()
+                return True, "solar factor reset to the default (%g W/m2 per mV)" % SOLAR_CELL_WM2_PER_MV
+            try:
+                ref = float(text)
+            except ValueError:
+                raise ValueError("enter the true sunlight in W/m2 (a number), or 'default'")
+            if not (ref == ref) or ref <= 0 or ref > SOLAR_MAX_WM2:
+                raise ValueError("reference must be between 0 and %g W/m2" % SOLAR_MAX_WM2)
+            fresh = self.solar_sensor_at is not None and now - self.solar_sensor_at <= SOLAR_SENSOR_MAX_AGE
+            if self.solar_mv is None or not fresh:
+                return False, "no live solar-cell reading - connect the sensor first, then calibrate in daylight"
+            if self.solar_mv < SOLAR_CAL_MIN_MV:
+                return False, "the cell gives only %.1f mV - wait for stronger sun (at least %g mV) to calibrate" % (
+                    self.solar_mv, SOLAR_CAL_MIN_MV)
+            factor = ref / self.solar_mv
+            if not (SOLAR_CAL_RANGE[0] <= factor <= SOLAR_CAL_RANGE[1]):
+                raise ValueError("that gives %.2f W/m2 per mV, outside %g-%g: check the reference value, "
+                                 "the shunt resistor and the wiring" % (factor, SOLAR_CAL_RANGE[0], SOLAR_CAL_RANGE[1]))
+            self.solar_cal = round(factor, 4)
+            self._restate_sensor()
+            return True, "calibrated: %.3f W/m2 per mV (%.1f mV = %d W/m2)" % (self.solar_cal, self.solar_mv, int(round(ref)))
+
+    def _restate_sensor(self):
+        """After a calibration change, re-convert the last raw reading so the dashboard updates at once."""
+        if self.solar_mv is not None and self.solar_sensor is not None:
+            self.solar_sensor = min(SOLAR_MAX_WM2, self.solar_mv * self.cell_factor())
 
     def set_solar(self, value):
         """A number = test value in W/m2; 'auto' = use the real sensor (or the time-of-day model)."""
@@ -542,6 +634,7 @@ class SmartCooker:
             "target": lambda: self.set_target_temp(value),
             "speed": lambda: self.set_sim_speed(value),
             "solar": lambda: self.set_solar(value),
+            "solar_cal": lambda: self.calibrate_solar(value),
         }
         if command not in table:
             raise ValueError("unknown command: %s" % command)

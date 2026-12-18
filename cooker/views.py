@@ -19,7 +19,7 @@ from django.views.decorators.http import require_GET, require_POST
 
 from . import charcoal, tariff
 from .models import Cooker
-from .services import new_state, open_cooker, open_cooker_by_key
+from .services import new_state, open_cooker, open_cooker_by_key, open_cooker_readonly
 
 try:
     import qrcode
@@ -33,7 +33,18 @@ except Exception:  # optional dependency
 # --------------------------------------------------------------------------
 # helpers
 # --------------------------------------------------------------------------
+_lan = {"ip": None, "at": 0.0}
+
+
 def get_lan_ip():
+    """This computer's address on the Wi-Fi (for the QR code). Looked up at most once a minute."""
+    if _lan["ip"] and time.time() - _lan["at"] < 60:
+        return _lan["ip"]
+    _lan["ip"], _lan["at"] = _find_lan_ip(), time.time()
+    return _lan["ip"]
+
+
+def _find_lan_ip():
     try:
         s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         try:
@@ -80,7 +91,7 @@ def _payload(request, handle, **extra):
     handle.settle()                                   # book a cook that just ended before pricing
     data = handle.sim.snapshot()
     data["cost"] = tariff.live_summary(handle.obj, handle.sim)
-    data["charcoal"] = charcoal.summary(handle.obj.owner_id)
+    data["charcoal"] = charcoal.summary(handle.obj.owner_id, int(getattr(handle.sim, "booked", 0)))
     data["device"] = _device_info(request, handle.obj)
     data["links"] = _links(request, handle.obj)
     data["cooker"] = {"id": handle.obj.pk, "name": handle.obj.name}
@@ -142,7 +153,7 @@ def signup_pending(request):
 def home(request):
     rows = []
     for c in Cooker.objects.filter(owner=request.user):
-        with open_cooker(request.user, c.pk) as h:      # also advances + saves each cooker
+        with open_cooker_readonly(request.user, c.pk) as h:      # advances each cooker (saved only when due)
             snap = h.sim.snapshot()
         rows.append({
             "cooker": c, "state": snap["state"], "temp": snap["temperature"],
@@ -239,7 +250,7 @@ def healthz(request):
 @api_login_required
 def api_state(request, pk):
     try:
-        with open_cooker(request.user, pk) as h:
+        with open_cooker_readonly(request.user, pk) as h:
             return JsonResponse(_payload(request, h))
     except Cooker.DoesNotExist:
         return _not_found()
@@ -286,7 +297,10 @@ def api_command(request, pk):
 @require_POST
 @never_cache
 def api_sensor(request, pk):
-    """The pyranometer (Arduino / ESP32) posts {"solar": W/m2} here with header X-Device-Key."""
+    """The solar-cell sensor (Arduino / ESP32) posts {"mv": millivolts} here with header X-Device-Key.
+
+    ``{"solar": W/m2}`` (already converted by the device) is accepted too, for older sketches.
+    """
     try:
         data = json.loads(request.body or b"{}")
     except (ValueError, UnicodeDecodeError):
@@ -299,12 +313,13 @@ def api_sensor(request, pk):
     try:
         with open_cooker_by_key(pk, key) as h:
             try:
-                h.sim.feed_sensor(data.get("solar"))
+                h.sim.feed_sensor(data.get("solar"), mv=data.get("mv"))
             except ValueError as exc:
                 return JsonResponse({"ok": False, "error": str(exc)}, status=400)
             h.dirty = True
             adv = h.sim.solar_advice()
-            return JsonResponse({"ok": True, "level": adv["level"], "state": h.sim.state, "solar": adv["w"]})
+            return JsonResponse({"ok": True, "level": adv["level"], "state": h.sim.state, "solar": adv["w"],
+                                 "mv": adv["mv"], "factor": adv["factor"]})
     except Cooker.DoesNotExist:
         return JsonResponse({"ok": False, "error": "wrong cooker or device key"}, status=401)
     except OperationalError:
