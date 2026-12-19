@@ -12,12 +12,13 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
 from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.translation import gettext as _
 from django.urls import reverse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt, ensure_csrf_cookie
 from django.views.decorators.http import require_GET, require_POST
 
-from . import charcoal, tariff
+from . import charcoal, i18n, tariff
 from .models import Cooker
 from .services import new_state, open_cooker, open_cooker_by_key, open_cooker_readonly
 
@@ -62,7 +63,7 @@ def _find_lan_ip():
 def _links(request, cooker):
     """URLs for the QR code / 'open on phone' box (they open THIS cooker; the phone must log in)."""
     host = request.get_host()
-    hostname, _, port = host.partition(":")
+    hostname, _sep, port = host.partition(":")
     scheme = "https" if request.is_secure() else "http"
     public_host = host
     if hostname in ("localhost", "127.0.0.1", "[::1]"):
@@ -79,7 +80,7 @@ def _links(request, cooker):
 def _device_info(request, cooker):
     """Where the Arduino posts its readings, and the secret key it must send."""
     host = request.get_host()
-    hostname, _, port = host.partition(":")
+    hostname, _sep, port = host.partition(":")
     if hostname in ("localhost", "127.0.0.1", "[::1]"):
         host = get_lan_ip() + (":" + port if port else "")
     scheme = "https" if request.is_secure() else "http"
@@ -97,7 +98,9 @@ def _payload(request, handle, **extra):
     data["cooker"] = {"id": handle.obj.pk, "name": handle.obj.name}
     data["ok"] = True
     data.update(extra)
-    return data
+    if "message" in extra:
+        data["message_text"] = i18n.message_text(extra["message"])
+    return i18n.add_text_fields(data)           # translated display fields next to the English codes
 
 
 def api_login_required(view):
@@ -106,18 +109,18 @@ def api_login_required(view):
     @functools.wraps(view)
     def wrapper(request, *args, **kwargs):
         if not request.user.is_authenticated:
-            return JsonResponse({"ok": False, "error": "login required"}, status=401)
+            return JsonResponse(i18n.error_json("login required"), status=401)
         return view(request, *args, **kwargs)
 
     return wrapper
 
 
 def _busy():
-    return JsonResponse({"ok": False, "error": "server busy, retrying"}, status=503, headers={"Retry-After": "1"})
+    return JsonResponse(i18n.error_json("server busy, retrying"), status=503, headers={"Retry-After": "1"})
 
 
 def _not_found():
-    return JsonResponse({"ok": False, "error": "cooker not found"}, status=404)
+    return JsonResponse(i18n.error_json("cooker not found"), status=404)
 
 
 # --------------------------------------------------------------------------
@@ -133,7 +136,7 @@ def signup(request):
         user = form.save(commit=False)
         user.is_active = not settings.REQUIRE_APPROVAL      # waits for an admin when approval is required
         user.save()
-        Cooker.objects.create(owner=user, name="Kitchen cooker", state_data=new_state())
+        Cooker.objects.create(owner=user, name=_("Kitchen cooker"), state_data=new_state())
         if settings.REQUIRE_APPROVAL:
             return redirect("signup_pending")
         login(request, user)
@@ -155,10 +158,14 @@ def home(request):
     for c in Cooker.objects.filter(owner=request.user):
         with open_cooker_readonly(request.user, c.pk) as h:      # advances each cooker (saved only when due)
             snap = h.sim.snapshot()
+        bat = snap["battery"]
         rows.append({
-            "cooker": c, "state": snap["state"], "temp": snap["temperature"],
-            "icon": snap["food_icon"], "food": snap["food_label"], "pct": snap["energy_pct"],
+            "cooker": c, "state": snap["state"], "state_text": i18n.state_text(snap["state"]),
+            "temp": snap["temperature"],
+            "icon": snap["food_icon"], "food": i18n.food_text(snap["food"]), "pct": snap["energy_pct"],
             "ready": snap["ready"],
+            "battery": bat if bat["has_reading"] else None,
+            "battery_status_text": i18n.battery_status_text(bat["status"]) if bat["has_reading"] else "",
         })
     limit = settings.MAX_COOKERS_PER_USER
     pending = _pending_users() if request.user.is_staff else []
@@ -182,7 +189,7 @@ def user_approve(request, pk):
     u = get_object_or_404(get_user_model(), pk=pk, is_active=False, is_staff=False, is_superuser=False)
     u.is_active = True
     u.save(update_fields=["is_active"])
-    messages.success(request, "%s was approved and can now sign in." % u.get_username())
+    messages.success(request, _("%(user)s was approved and can now sign in.") % {"user": u.get_username()})
     return redirect("home")
 
 
@@ -194,7 +201,7 @@ def user_reject(request, pk):
     u = get_object_or_404(get_user_model(), pk=pk, is_active=False, is_staff=False, is_superuser=False)
     name = u.get_username()
     u.delete()          # also removes that user's cookers
-    messages.success(request, "%s was rejected and removed." % name)
+    messages.success(request, _("%(user)s was rejected and removed.") % {"user": name})
     return redirect("home")
 
 
@@ -204,16 +211,17 @@ def user_reject(request, pk):
 def cooker_page(request, pk):
     cooker = get_object_or_404(Cooker, pk=pk, owner=request.user)
     from .simulator import ENERGY_CAP_KWH
-    return render(request, "cooker/dashboard.html", {"cooker": cooker, "energy_cap": ENERGY_CAP_KWH})
+    return render(request, "cooker/dashboard.html", {"cooker": cooker, "energy_cap": ENERGY_CAP_KWH,
+                                                       "js_i18n": i18n.js_strings()})
 
 
 @login_required
 @require_POST
 def cooker_create(request):
     if Cooker.objects.filter(owner=request.user).count() >= settings.MAX_COOKERS_PER_USER:
-        messages.error(request, "You can have up to %d cookers." % settings.MAX_COOKERS_PER_USER)
+        messages.error(request, _("You can have up to %(n)d cookers.") % {"n": settings.MAX_COOKERS_PER_USER})
         return redirect("home")
-    name = (request.POST.get("name") or "").strip()[:60] or "My cooker"
+    name = (request.POST.get("name") or "").strip()[:60] or _("My cooker")
     c = Cooker.objects.create(owner=request.user, name=name, state_data=new_state())
     return redirect("cooker_page", pk=c.pk)
 
@@ -268,11 +276,11 @@ def api_command(request, pk):
     except (ValueError, UnicodeDecodeError):
         data = None
     if not isinstance(data, dict):
-        return JsonResponse({"ok": False, "error": "body must be a JSON object"}, status=400)
+        return JsonResponse(i18n.error_json("body must be a JSON object"), status=400)
 
     command = data.get("command")
     if not isinstance(command, str) or not command.strip():
-        return JsonResponse({"ok": False, "error": "missing 'command'"}, status=400)
+        return JsonResponse(i18n.error_json("missing 'command'"), status=400)
 
     try:
         with open_cooker(request.user, pk) as h:
@@ -285,7 +293,7 @@ def api_command(request, pk):
             except Exception as exc:  # never crash on a bad command
                 error, status = "internal error: %s" % exc, 500
             if error is not None:
-                return JsonResponse({"ok": False, "error": error}, status=status)
+                return JsonResponse(i18n.error_json(error), status=status)
             return JsonResponse(_payload(request, h, ok=bool(ok), message=msg), status=200 if ok else 409)
     except Cooker.DoesNotExist:
         return _not_found()
@@ -306,22 +314,22 @@ def api_sensor(request, pk):
     except (ValueError, UnicodeDecodeError):
         data = None
     if not isinstance(data, dict):
-        return JsonResponse({"ok": False, "error": "body must be a JSON object"}, status=400)
+        return JsonResponse(i18n.error_json("body must be a JSON object"), status=400)
     key = request.headers.get("X-Device-Key") or data.get("key") or ""
     if not isinstance(key, str) or not key:
-        return JsonResponse({"ok": False, "error": "missing device key"}, status=401)
+        return JsonResponse(i18n.error_json("missing device key"), status=401)
     try:
         with open_cooker_by_key(pk, key) as h:
             try:
                 h.sim.feed_sensor(data.get("solar"), mv=data.get("mv"))
             except ValueError as exc:
-                return JsonResponse({"ok": False, "error": str(exc)}, status=400)
+                return JsonResponse(i18n.error_json(str(exc)), status=400)
             h.dirty = True
             adv = h.sim.solar_advice()
             return JsonResponse({"ok": True, "level": adv["level"], "state": h.sim.state, "solar": adv["w"],
                                  "mv": adv["mv"], "factor": adv["factor"]})
     except Cooker.DoesNotExist:
-        return JsonResponse({"ok": False, "error": "wrong cooker or device key"}, status=401)
+        return JsonResponse(i18n.error_json("wrong cooker or device key"), status=401)
     except OperationalError:
         return _busy()
 
@@ -349,7 +357,7 @@ def qr_png(request):
     url = (request.GET.get("url") or request.build_absolute_uri("/"))[:500]
     if not HAS_QR:
         return JsonResponse(
-            {"ok": False, "error": "qrcode not installed", "hint": "pip install qrcode[pil]", "url": url},
+            i18n.error_json("qrcode not installed", hint="pip install qrcode[pil]", url=url),
             status=503,
         )
     try:
@@ -357,7 +365,7 @@ def qr_png(request):
         buf = io.BytesIO()
         img.save(buf, format="PNG")
     except Exception as exc:
-        return JsonResponse({"ok": False, "error": "qr failed: %s" % exc}, status=500)
+        return JsonResponse(i18n.error_json("qr failed: %s" % exc), status=500)
     return HttpResponse(buf.getvalue(), content_type="image/png")
 
 
@@ -366,7 +374,7 @@ def manifest(request):
     data = {
         "name": "Sizzle Sense",
         "short_name": "Sizzle",
-        "description": "Smart cooker simulator dashboard",
+        "description": _("Smart cooker simulator dashboard"),
         "start_url": "/",
         "display": "standalone",
         "background_color": "#0f0f1a",

@@ -17,6 +17,11 @@ production (Render / Railway / Fly / a VPS):
     REG_VAT_PERCENT           VAT added on top of the tariff (default 0 = tariff shown VAT-exclusive)
     REG_TARIFF_LABEL          text shown next to the cost on the dashboard
     BILLING_TIME_ZONE         month boundaries for the tariff blocks (default Africa/Kigali)
+    DEFAULT_LANGUAGE          en (default), fr or rw: used when a visitor has not chosen a language and the
+                              browser's language is none of these
+    BATTERY_CAPACITY_AH, BATTERY_NOMINAL_V, BATTERY_RESERVE_PCT, INVERTER_EFFICIENCY, BATTERY_INTERNAL_OHM
+                              the battery that the state-of-charge checker assumes (see cooker/battery.py;
+                              defaults: 80 Ah, 12.8 V, 20 %, 0.90, 0.03 ohm)
 
 On your own computer these settings are also read from a ``.env`` file (or ``env.local.txt``) next to
 manage.py, so ``python manage.py runserver`` uses your online (Neon) database without any extra steps.
@@ -110,6 +115,7 @@ MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.locale.LocaleMiddleware",          # language: cookie, then the browser, then DEFAULT_LANGUAGE
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
@@ -127,6 +133,7 @@ TEMPLATES = [
         "APP_DIRS": True,
         "OPTIONS": {"context_processors": [
             "django.template.context_processors.request",
+            "django.template.context_processors.i18n",
             "django.contrib.auth.context_processors.auth",
             "django.contrib.messages.context_processors.messages",
         ]},
@@ -179,18 +186,13 @@ def _database():
 
 DATABASES = {"default": _database()}
 
-import sys
-
-if os.environ.get("RUN_MAIN") != "true" and not os.environ.get("VERCEL"):
+if os.environ.get("RUN_MAIN") != "true":      # once, not again in the auto-reloader's second process
     _db = DATABASES["default"]
-    print(
-        "Sizzle Sense database: %s%s" % (
-            ("PostgreSQL at %s (online)" % _db["HOST"]) if "postgresql" in _db["ENGINE"]
-            else ("SQLite file %s (local only: accounts made online are NOT here)" % _db["NAME"]),
-            ("  [settings read from .env]" if ENV_FILE_KEYS else ""),
-        ),
-        file=sys.stderr,
-    )
+    print("Sizzle Sense database: %s%s" % (
+        ("PostgreSQL at %s (online)" % _db["HOST"]) if "postgresql" in _db["ENGINE"]
+        else ("SQLite file %s (local only: accounts made online are NOT here)" % _db["NAME"]),
+        ("  [settings read from .env]" if ENV_FILE_KEYS else "")))
+
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
@@ -213,6 +215,7 @@ MAX_COOKERS_PER_USER = int(os.environ.get("MAX_COOKERS_PER_USER", "5"))
 # a phone on the same Wi-Fi opens http://192.168.x.x), even if the .env file says DJANGO_DEBUG=0.
 SESSION_COOKIE_SECURE = not DEBUG and not DEV_SERVER
 CSRF_COOKIE_SECURE = SESSION_COOKIE_SECURE
+LANGUAGE_COOKIE_SECURE = SESSION_COOKIE_SECURE
 # Serve /static/ straight from the app folders when running locally, so no collectstatic is needed.
 WHITENOISE_USE_FINDERS = DEBUG or DEV_SERVER
 WHITENOISE_AUTOREFRESH = DEV_SERVER
@@ -249,9 +252,24 @@ CHARCOAL_KWH_PER_KG = float(os.environ.get("CHARCOAL_KWH_PER_KG", "8"))
 CHARCOAL_STOVE_EFF = float(os.environ.get("CHARCOAL_STOVE_EFF", "0.15"))
 TRIALS_PER_REPORT = int(os.environ.get("TRIALS_PER_REPORT", "5"))
 
-LANGUAGE_CODE = "en-us"
+# --- Languages: English, French and Kinyarwanda ("KINY" on the switcher) ------------------------------
+# Django ships no Kinyarwanda locale, so it is registered here (this is the documented way to add a
+# language Django does not know). Its texts live in locale/rw/ (see README, "Languages").
+import django.conf.locale
+
+django.conf.locale.LANG_INFO = dict(django.conf.locale.LANG_INFO, rw={
+    "bidi": False, "code": "rw", "name": "Kinyarwanda", "name_local": "Ikinyarwanda",
+})
+LANGUAGES = [("en", "English"), ("fr", "Fran\u00e7ais"), ("rw", "Kinyarwanda")]
+_default_language = os.environ.get("DEFAULT_LANGUAGE", "en").strip().lower()
+LANGUAGE_CODE = _default_language if _default_language in ("en", "fr", "rw") else "en"
+LOCALE_PATHS = [BASE_DIR / "locale"]
+FORMAT_MODULE_PATH = "cooker.formats"                 # number format of Kinyarwanda (comma decimals)
+LANGUAGE_COOKIE_NAME = "django_language"
+LANGUAGE_COOKIE_AGE = 365 * 24 * 60 * 60              # the visitor's choice is remembered for a year
+LANGUAGE_COOKIE_SAMESITE = "Lax"
 TIME_ZONE = "UTC"
-USE_I18N = False
+USE_I18N = True
 USE_TZ = True
 
 STATIC_URL = "/static/"

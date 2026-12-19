@@ -311,3 +311,63 @@ brackets): `CHARCOAL_PRICE_PER_KG` (500, **a placeholder: use your local price**
 changing the charcoal price re-prices the history too.
 
 Run the checks with `python test_solar.py` (sunlight advice, the solar-cell sensor + calibration, and the charcoal report), `python test_settings.py` and `python test_speed.py`.
+
+## Languages (English, French, Kinyarwanda)
+
+Every page has an **EN | FR | KINY** switch (login, sign-up, cooker list, admin dashboard, cooker dashboard). It is one
+shared partial, `cooker/templates/cooker/_lang_switch.html`, which POSTs to `/i18n/setlang/`. The choice is kept in a cookie
+for one year. Without a choice the browser language is used, then English (`DEFAULT_LANGUAGE`, default `en`).
+URLs and QR codes do not change (no language prefix).
+
+* **API:** the English codes (`state`, `message`, `error`, `ready_reason`) are unchanged. Display text is added next to them:
+  `state_text`, `food_text`, `ready_reason_text`, `message_text`, `error_text`. Month names, tariff block labels and the
+  "recent cooks" reasons are translated on the server.
+* **Dashboard JavaScript** reads a string table built by `js_strings()` in `cooker/i18n.py` and sent with `json_script`
+  (`#i18n-data`). `app.js` uses `t(key, params)`, a plural helper (French treats 0 and 1 as singular) and
+  `toLocaleString(lang)` for numbers. The page's visual-layer script reads `data-state` / `data-v`, never translated text.
+* **Kinyarwanda numbers:** decimal comma and "." for thousands (`cooker/formats/rw/formats.py`). Numbers placed in CSS or JS
+  use `|unlocalize` so French and Kinyarwanda pages never get `width:42,5%`.
+* **Django's own messages** that Django has no Kinyarwanda for (sign-in errors, password rules, "5 minutes ago") are listed at
+  the bottom of `cooker/i18n.py` and translated in `locale/rw`.
+* **Editing translations:** change `locale/<lang>/LC_MESSAGES/django.po`, then
+  `python manage.py compilemessages`. After changing template or Python text run
+  `python manage.py makemessages -l fr -l rw --no-location`. The `.mo` files are included in the project.
+  Plural forms: French `n > 1`, Kinyarwanda `n != 1`.
+
+**Kinyarwanda needs review by a native speaker before it is shown to customers.** In particular: the cooker state names
+(BIRATUYE, GUSHYUSHYA, KUBIRA, KUBIRA GAKE, BYASHYE), the mode names (BYIKORESHA / KU GIHE / BIVANZE), "Isafuriya ifunga umwuka"
+(pressure cooker), the battery words (umuriro, batiri, ibikwa = reserve, YUZUYE / NZIZA / NKE / BIRI HASI CYANE), the solar
+words (izuba, imirasire, akagari k'izuba, "Pima" = calibrate), the tariff words (icyiciro = block), the thousands/decimal
+separators, and the abbreviations used for months and "ago" units.
+
+## Battery state of charge (12 V 80 Ah LiFePO4)
+
+`cooker/battery.py` (plain Python, no Django) turns a battery voltage into an approximate charge. Measure the voltage with
+the battery at rest (about 30 minutes without load or charging) and type it into **Battery charge** on the dashboard
+(sidebar -> Battery charge). The optional current field (amps; positive = discharging) corrects for load: `V + A x ohm`.
+
+* **Curve:** 10.0 V = 0 %, 12.0 = 9, 12.5 = 14, 12.8 = 17, 12.9 = 20, 13.0 = 30, 13.1 = 40, 13.2 = 70, 13.3 = 90,
+  13.4 = 99, 13.6 = 100, linear in between. LiFePO4 is very flat, so treat the result as **about +/-10 %**.
+* **Status:** FULL at 90 % or more, GOOD at 50 % or more, LOW down to the reserve, CRITICAL below the reserve.
+* **Estimate while cooking:** it falls as the cooker uses energy (AC kWh / inverter efficiency). **Solar charging is not
+  counted**, so enter a new voltage after the panels have charged the battery.
+* **Plan check:** kWh needed from the battery for the planned (or remaining) cook, how much of it the battery covers, and
+  how many full cooks are left above the reserve.
+* **Commands:** `battery` (a number of volts, or `{"voltage": 13.1, "current": 8}`) and `battery_clear`. The state JSON has a
+  `battery` block (`has_reading, soc, status, stored_kwh, usable_kwh, capacity_kwh, reserve_pct, plan ...`).
+  Old saved cookers without a battery load normally. The cooker list shows the battery % on each cooker card.
+
+Settings (environment variables, defaults): `BATTERY_CAPACITY_AH` (80), `BATTERY_NOMINAL_V` (12.8),
+`BATTERY_RESERVE_PCT` (20), `INVERTER_EFFICIENCY` (0.90), `BATTERY_INTERNAL_OHM` (0.03). Voltages between 8 and 16.5 V
+(scaled with the pack size) and currents within +/-300 A are accepted.
+
+## Dashboard layout
+
+On a laptop or desktop the cooker dashboard fits the screen: a left sidebar (Dashboard, Cost of usage, Battery charge, Recent
+cooks, Sensor and testing, My cookers, Open on your phone, language, light/dark), and three cards that do not scroll
+(Plan, live cooker, Sunlight + chart) with Start / Stop / Reset along the bottom. Cost of usage, Battery charge, Recent cooks,
+Sensor and testing and Fine tuning open as pop-up windows. On a phone or small tablet the sidebar is a slide-in menu (Esc,
+the backdrop or the close button shut it) and the page scrolls normally. The look is a classic ivory / navy / brass theme with
+a dark variant.
+
+Run the new checks with `python test_i18n_battery.py`.

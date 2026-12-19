@@ -1,6 +1,7 @@
 from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import AuthenticationForm
 from django.core.exceptions import ValidationError
+from django.utils.translation import gettext as _
 
 
 class ApprovalAuthenticationForm(AuthenticationForm):
@@ -14,8 +15,8 @@ class ApprovalAuthenticationForm(AuthenticationForm):
             user = User._default_manager.filter(**{User.USERNAME_FIELD: username}).first()
             if user is not None and not user.is_active and user.check_password(password):
                 raise ValidationError(
-                    "Your account is waiting for admin approval (or has been disabled). "
-                    "Please try again later.",
+                    _("Your account is waiting for admin approval (or has been disabled). "
+                      "Please try again later."),
                     code="pending",
                 )
         return super().clean()

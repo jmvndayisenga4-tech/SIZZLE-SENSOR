@@ -19,12 +19,45 @@
 
   var $ = function (id) { return document.getElementById(id); };
 
+  /* ---------- translations ----------
+     The server sends one string table (cooker/i18n.py js_strings) in <script id="i18n-data">.
+     t(key, params) fills %(name)s values ("%%" is a literal percent sign); plural(key, n, params) picks the
+     singular or plural form with the same rule as the .po files: French treats 0 and 1 as singular. */
+  var I18N = { lang: document.documentElement.lang || "en", strings: {}, plurals: {} };
+  try { I18N = JSON.parse($("i18n-data").textContent); } catch (e) {}
+  var LANG = I18N.lang || "en";
+
+  function fill(text, params) {
+    return String(text).replace(/%\((\w+)\)s|%%/g, function (m, k) {
+      if (m === "%%") return "%";
+      return params && params[k] !== undefined ? params[k] : m;
+    });
+  }
+  function t(key, params) {
+    var s = I18N.strings[key];
+    return fill(s === undefined ? key : s, params);
+  }
+  function nf(v, d) {                              // number in the language of the page (fr: 1,5 and 1 234)
+    try { return Number(v).toLocaleString(LANG, { minimumFractionDigits: d, maximumFractionDigits: d }); }
+    catch (e) { return Number(v).toFixed(d); }
+  }
+  function plural(key, n, params) {
+    var forms = I18N.plurals[key];
+    if (!forms) return key;
+    var one = LANG === "fr" ? !(n > 1) : n === 1;
+    var p = { n: nf(n, n % 1 ? 1 : 0) };
+    if (params) Object.keys(params).forEach(function (k) { p[k] = params[k]; });
+    return fill(one ? forms[0] : forms[1], p);
+  }
+  function cap1(x) { x = String(x || ""); return x.charAt(0).toUpperCase() + x.slice(1); }
+  function capWord(x) { x = String(x || ""); return x.charAt(0).toUpperCase() + x.slice(1).toLowerCase(); }
+
   var FOODS = {
-    beans:   { label: "Beans",   icon: "🫘" },
-    maize:   { label: "Maize",   icon: "🌽" },
-    cassava: { label: "Cassava", icon: "🍠" },
-    rice:    { label: "Rice",    icon: "🍚" },
-    potato:  { label: "Potato",  icon: "🥔" }
+    beans:   { icon: "🫘" },
+    maize:   { icon: "🌽" },
+    cassava: { icon: "🍠" },
+    rice:    { icon: "🍚" },
+    potato:  { icon: "🥔" }
   };
   var MODES = ["AUTO", "MANUAL", "SEMI"];
 
@@ -41,7 +74,7 @@
     }
   };
   var readyModal = HAS_BS ? new bootstrap.Modal($("readyModal")) : {
-    show: function () { toast("\u2705 Cooking is done"); },
+    show: function () { toast("\u2705 " + t("toast.done")); },
     hide: function () {}
   };
 
@@ -63,14 +96,16 @@
     Object.keys(FOODS).forEach(function (k) {
       var b = document.createElement("button");
       b.className = "chip"; b.dataset.food = k;
-      b.innerHTML = '<span class="ic">' + FOODS[k].icon + "</span>" + FOODS[k].label;
+      b.innerHTML = '<span class="ic">' + FOODS[k].icon + "</span>";
+      b.appendChild(document.createTextNode(t("food." + k)));
       b.addEventListener("click", function () { send("food", k); });
       fr.appendChild(b);
     });
     var mr = $("modeRow");
     MODES.forEach(function (m) {
       var b = document.createElement("button");
-      b.className = "chip"; b.dataset.mode = m; b.textContent = m;
+      b.className = "chip"; b.dataset.mode = m; b.textContent = capWord(t("mode." + m));
+      b.dataset.s = t("mode." + m + ".desc");
       b.addEventListener("click", function () { send("mode", m); });
       mr.appendChild(b);
     });
@@ -83,7 +118,7 @@
      shows that something is still being saved. If the server refuses a press, the rest of the queue is dropped
      and the screen goes back to what the server really has. */
   var queue = [], flight = null, needSync = false;
-  var SETTINGS = { food: 1, mode: 1, quantity: 1, speed: 1, power: 1, target: 1, pressure: 1, solar: 1, solar_cal: 1 };
+  var SETTINGS = { food: 1, mode: 1, quantity: 1, speed: 1, power: 1, target: 1, pressure: 1, solar: 1, solar_cal: 1, battery: 1, battery_clear: 1 };
 
   function busyUI() { return inflight || queue.length > 0; }
   function markSaving() { document.body.setAttribute("data-saving", busyUI() ? "1" : "0"); }
@@ -100,7 +135,7 @@
         b.classList.toggle("active", Math.abs(parseFloat(b.dataset.kg) - Number(value)) < 0.005);
       });
     } else if (cmd === "pressure") {
-      $("pressureTxt").textContent = value ? "on" : "off";
+      $("pressureTxt").textContent = value ? t("pressure.on") : t("pressure.off");
     }
   }
 
@@ -134,12 +169,12 @@
       if (r.status === 401) { location.reload(); }   // session expired -> login page
       return r.json().then(function (j) { return { ok: r.ok, j: j }; });
     }).then(function (res) {
-      if (!res.ok || res.j.ok === false) throw new Error(res.j.error || "request failed");
-      toast("✓ " + (res.j.message || cmd));
+      if (!res.ok || res.j.ok === false) throw new Error(res.j.error_text || res.j.error || t("toast.failed"));
+      toast("✓ " + (res.j.message_text || res.j.message || cmd));
       lastCmdDone = Date.now();
       if (res.j.state && queue.length === 0) render(res.j);   // while more presses wait, keep showing the user's choice
     }).catch(function (e) {
-      toast("⚠ " + (e && e.name === "AbortError" ? "The server took too long, please try again" : e.message), true);
+      toast("⚠ " + (e && e.name === "AbortError" ? t("toast.slow") : e.message), true);
       queue.length = 0; needSync = true;
     }).then(function () {
       clearTimeout(timer); inflight = false; flight = null; markSaving();
@@ -170,8 +205,8 @@
         plugins: { legend: { display: false }, tooltip: { enabled: false } },
         scales: {
           x: { display: false },
-          y: { min: min, max: max, ticks: { color: "#8b8ba7", maxTicksLimit: 3, font: { size: 9 } },
-               grid: { color: "rgba(255,255,255,.06)" }, border: { display: false } }
+          y: { min: min, max: max, ticks: { color: "#8a8574", maxTicksLimit: 3, font: { size: 9 } },
+               grid: { color: "rgba(127,127,127,.18)" }, border: { display: false } }
         }
       }
     });
@@ -193,37 +228,38 @@
     });
     if (h.length) {
       var l = h[h.length - 1];
-      $("cTemp").textContent = l.temp.toFixed(1) + "°";
-      $("cEnergy").textContent = l.energy.toFixed(3);
+      $("cTemp").textContent = nf(l.temp, 1) + "°";
+      $("cEnergy").textContent = nf(l.energy, 3);
       $("cPower").textContent = Math.round(l.power) + "%";
     }
   }
 
   /* ---------- cost (REG tariff) ---------- */
-  function money(v, d) {
-    return Number(v).toLocaleString(undefined, { minimumFractionDigits: d, maximumFractionDigits: d });
-  }
+  var money = nf;
 
   function renderCost(c) {
     if (!c || !$("costNow")) return;
     $("costNow").textContent = money(c.this_cook, 2);
-    $("costCur").textContent = c.currency + (c.live ? " so far this cook" : " last cook");
+    $("costCur").textContent = t(c.live ? "cost.cur_live" : "cost.cur_last", { cur: c.currency });
     $("costRate").textContent = money(c.rate, c.rate % 1 ? 2 : 0);
     $("costRateUnit").textContent = c.currency + "/kWh";
-    $("monthName").textContent = c.month_name;
+    $("monthName").textContent = c.month_name_text || c.month_name;
+    var nb = $("navCost");
+    if (nb) { nb.hidden = !(c.month_cost > 0); nb.textContent = money(c.month_cost, 0); nb.title = (c.month_name_text || c.month_name) + ": " + money(c.month_cost, 0) + " " + c.currency; }
     $("monthKwh").textContent = money(c.month_kwh, 2);
     $("monthCost").textContent = money(c.month_cost, 0);
-    var hint = "Block " + c.block + " (" + c.block_label + ")";
-    if (c.block_left !== null) hint += " · " + money(c.block_left, 1) + " kWh left at this rate";
-    hint += " · " + (c.vat_percent ? "incl. " + c.vat_percent + "% VAT" : "excl. VAT") + " · " + c.tariff_label;
-    $("costHint").textContent = hint;
+    var hint = [t("cost.block", { n: c.block, label: c.block_label_text || c.block_label })];
+    if (c.block_left !== null) hint.push(t("cost.left", { kwh: money(c.block_left, 1) }));
+    hint.push(c.vat_percent ? t("cost.vat_incl", { vat: nf(c.vat_percent, c.vat_percent % 1 ? 1 : 0) }) : t("cost.vat_excl"));
+    hint.push(c.tariff_label_text || c.tariff_label);
+    $("costHint").textContent = hint.join(" · ");
 
     var list = $("recentList");
     list.textContent = "";
     if (!c.recent.length) {
       var none = document.createElement("div");
       none.className = "recent-row";
-      none.textContent = "No finished cooks yet.";
+      none.textContent = t("cost.none");
       list.appendChild(none);
     }
     c.recent.forEach(function (r) {
@@ -231,12 +267,12 @@
       row.className = "recent-row";
       var left = document.createElement("span");
       var when = new Date(r.ended_at * 1000);
-      left.textContent = (r.food ? r.food.charAt(0).toUpperCase() + r.food.slice(1) : "Cook") + " ";
+      left.textContent = (r.food_text || (r.food ? cap1(r.food) : t("cost.cook"))) + " ";
       var sm = document.createElement("small");
-      sm.textContent = when.toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) +
+      sm.textContent = when.toLocaleString(LANG, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) +
         (r.kg ? " · " + money(r.kg, 2) + " kg" : "") +
-        (r.cost_per_kg ? " · " + money(r.cost_per_kg, 0) + " " + c.currency + "/kg" : "") +
-        (r.reason ? " · " + r.reason : "");
+        (r.cost_per_kg ? " · " + t("cost.per_kg", { cost: money(r.cost_per_kg, 0), cur: c.currency }) : "") +
+        (r.reason ? " · " + (r.reason_text || r.reason) : "");
       left.appendChild(sm);
       var kwh = document.createElement("span");
       kwh.textContent = money(r.kwh, 3) + " kWh";
@@ -246,8 +282,11 @@
       list.appendChild(row);
     });
     var rc = $("readyCost");
-    if (rc) rc.textContent = "This cook: " + (c.recent.length && c.recent[0].kg ? money(c.recent[0].kg, 2) + " kg, " : "") +
-      money(c.this_kwh, 3) + " kWh = " + money(c.this_cook, 2) + " " + c.currency;
+    if (rc) {
+      var kg0 = c.recent.length && c.recent[0].kg ? c.recent[0].kg : 0;
+      rc.textContent = t(kg0 ? "cost.ready" : "cost.ready_nokg",
+        { kg: money(kg0, 2), kwh: money(c.this_kwh, 3), cost: money(c.this_cook, 2), cur: c.currency });
+    }
   }
 
   /* ---------- solar-cell sensor (solar intensity) ---------- */
@@ -257,11 +296,10 @@
     card.dataset.level = s.level;
     var none = s.source === "NONE";                      // nothing connected: show no number at all
     $("solarVal").textContent = none ? "--" : s.w;
-    $("solarLevel").textContent = none ? "NO SENSOR" : s.level;
-    $("solarSrc").textContent = s.source === "SENSOR" ? "solar cell (live)" : s.source === "MANUAL" ? "test value" :
-      s.source === "SIM" ? "simulated sun" : "no sensor";
+    $("solarLevel").textContent = s.level_text || t("solar.level." + (none ? "NONE" : s.level));
+    $("solarSrc").textContent = s.source_text || t("solar.src." + s.source);
     $("solarBar").style.width = none ? "0%" : Math.min(100, s.w / 1200 * 100) + "%";
-    $("solarMsg").textContent = s.message;
+    $("solarMsg").textContent = s.message_text || s.message;
     document.querySelectorAll("[data-solar]").forEach(function (b) {
       var on = b.dataset.solar === "auto" ? s.source !== "MANUAL" : (s.source === "MANUAL" && String(s.w) === b.dataset.solar);
       b.classList.toggle("on", on);
@@ -270,7 +308,7 @@
     if ($("cellMv")) {
       $("cellMv").textContent = s.mv === null || s.mv === undefined ? "--" : s.mv;
       $("cellFactor").textContent = s.factor;
-      $("cellCal").textContent = s.calibrated ? "calibrated for this cell" : "default factor";
+      $("cellCal").textContent = t(s.calibrated ? "solar.cal" : "solar.default");
     }
   }
 
@@ -285,30 +323,30 @@
 
   function renderCharcoal(c, st) {
     if (!c || !$("ccSaved")) return;
-    var t = c.total, cur = c.currency;
-    $("ccSaved").textContent = money(t.saved, 0);
-    $("ccCur").textContent = cur + " charcoal saved so far";
+    var tt = c.total, cur = c.currency;
+    $("ccSaved").textContent = money(tt.saved, 0);
+    $("ccCur").textContent = t("cc.saved_cur", { cur: cur });
     $("ccBar").style.width = (c.progress / c.per_report * 100) + "%";
-    $("ccProgress").textContent = c.trials + " trial" + (c.trials === 1 ? "" : "s") + " done \u00b7 next report after " + c.to_next + " more";
-    $("ccKwh").textContent = money(t.kwh, 2);
-    $("ccSolarCost").textContent = money(t.solar_cost, 0);
-    $("ccKg").textContent = money(t.charcoal_kg, 2);
-    $("ccCharCost").textContent = money(t.charcoal_cost, 0);
+    $("ccProgress").textContent = plural("cc.trials", c.trials) + " \u00b7 " + t("cc.next", { more: c.to_next });
+    $("ccKwh").textContent = money(tt.kwh, 2);
+    $("ccSolarCost").textContent = money(tt.solar_cost, 0);
+    $("ccKg").textContent = money(tt.charcoal_kg, 2);
+    $("ccCharCost").textContent = money(tt.charcoal_cost, 0);
 
     var box = $("ccReport"), r = c.last_report;
     box.textContent = "";
     if (!r) {
-      box.textContent = "Finish " + c.per_report + " cooks to get the first charcoal-savings report.";
+      box.textContent = plural("cc.first", c.per_report);
     } else {
-      ccLine(box, "t", "\ud83c\udfc6 Report #" + r.number + " \u00b7 trials " + r.from + "\u2013" + r.to);
-      ccLine(box, "", "Solar energy used: " + money(r.kwh, 2) + " kWh (worth " + money(r.solar_cost, 0) + " " + cur + " at the REG tariff)");
-      ccLine(box, "", "Charcoal it replaces: " + money(r.charcoal_kg, 2) + " kg (" + money(r.charcoal_cost, 0) + " " + cur + ")");
-      ccLine(box, "s", "Charcoal cost saved: " + money(r.saved, 0) + " " + cur);
+      ccLine(box, "t", "\ud83c\udfc6 " + t("cc.report_h", { n: r.number, a: r.from, b: r.to }));
+      ccLine(box, "", t("cc.report_solar", { kwh: money(r.kwh, 2), cost: money(r.solar_cost, 0), cur: cur }));
+      ccLine(box, "", t("cc.report_char", { kg: money(r.charcoal_kg, 2), cost: money(r.charcoal_cost, 0), cur: cur }));
+      ccLine(box, "s", t("cc.report_saved", { saved: money(r.saved, 0), cur: cur }));
     }
     var rr = $("readyReport");
     if (rr) {
       rr.textContent = (st && st.ready && r && c.trials > 0 && c.trials % c.per_report === 0)
-        ? "\ud83c\udfc6 " + c.per_report + "-trial report ready: charcoal saved " + money(r.saved, 0) + " " + cur + " over the last " + c.per_report + " cooks."
+        ? "\ud83c\udfc6 " + t("cc.ready", { per: c.per_report, saved: money(r.saved, 0), cur: cur })
         : "";
     }
   }
@@ -318,14 +356,14 @@
   function buildPresets(f, kg, cooking) {
     var box = $("qtyPresets");
     if (!box || !f || !f.kg_options) return;
-    var key = f.label + "|" + f.kg_options.join(",") + "|" + (cooking ? 1 : 0);
+    var key = LANG + "|" + f.label + "|" + f.kg_options.join(",") + "|" + (cooking ? 1 : 0);
     if (key !== presetKey) {                       // rebuild only when the food (or cooking state) changes
       presetKey = key;
       box.innerHTML = "";
       f.kg_options.forEach(function (v) {
         var b = document.createElement("button");
         b.type = "button"; b.dataset.kg = v; b.disabled = !!cooking;
-        b.innerHTML = v + " kg" + (v === f.default_kg ? "<small>5\u20136 people</small>" : "<small>&nbsp;</small>");
+        b.innerHTML = nf(v, v % 1 ? 2 : 0).replace(/</g, "&lt;") + " kg" + (v === f.default_kg ? "<small>" + t("people") + "</small>" : "<small>&nbsp;</small>");
         b.addEventListener("click", function () { send("quantity", v); });
         box.appendChild(b);
       });
@@ -348,21 +386,80 @@
     $("qtyBtn").disabled = cooking;
     var c = st.cost, f = st.foods && st.foods[st.food];
     if (!c) return;
-    var line = (f ? f.label + ", " : "") + Number(st.quantity_kg).toFixed(2) + " kg: ";
-    var line2 = Math.round(st.plan_minutes) + " min, add " + money(st.water_litres, 2) + " L water.";
-    var pl = $("planLine");
+    var P = {
+      food: st.food_text || (f ? f.label : ""), kg: nf(st.quantity_kg, 2), need: money(st.energy_budget, 2),
+      cap: money(st.energy_cap, 2), cost: money(c.plan_cost, 0), cur: c.currency,
+      min: Math.round(st.plan_minutes), water: money(st.water_litres, 2)
+    };
+    var pl = $("planLine"), line;
     if (st.over_cap) {
-      line += "needs about " + money(st.energy_budget, 2) + " kWh, more than the " + money(st.energy_cap, 2) +
-        " kWh cap. The cooker would stop at the cap (about " + Math.round(st.cap_fraction * 100) +
-        "% cooked, up to " + money(c.plan_cost, 0) + " " + c.currency + "). Cook it in " + st.batches_needed +
-        " batches of up to " + f.max_kg.toFixed(2) + " kg instead.";
+      P.pct = Math.round(st.cap_fraction * 100); P.batches = st.batches_needed; P.max = nf(f.max_kg, 2);
+      line = t("plan.over", P);
+    } else if (c.plan_cost_per_kg) {
+      P.perkg = money(c.plan_cost_per_kg, 0);
+      line = t("plan.ok", P);
     } else {
-      line += "about " + money(st.energy_budget, 2) + " kWh, " + money(c.plan_cost, 0) + " " + c.currency;
-      if (c.plan_cost_per_kg) line += " (" + money(c.plan_cost_per_kg, 0) + " " + c.currency + "/kg)";
-      line += ", " + line2;
+      line = t("plan.ok_nokg", P);
     }
     pl.textContent = line;
     pl.classList.toggle("warn", !!st.over_cap);
+  }
+
+  /* ---------- battery state of charge ---------- */
+  function renderBattery(b, st) {
+    var card = $("batteryCard");
+    if (!card || !b) return;
+    var has = !!b.has_reading, plan = b.plan || {};
+    var cooking = st && ["PREHEAT", "BOIL", "SIMMER"].indexOf(st.state) >= 0;
+    card.dataset.status = has ? b.status : "NONE";
+    $("batStatus").textContent = has ? (b.status_text || t("battery.status." + b.status)) : "--";
+    $("batPct").textContent = has ? nf(b.soc, 0) : "--";
+    $("batBar").style.width = (has ? Math.max(0, Math.min(100, b.soc)) : 0) + "%";
+    $("batGauge").setAttribute("aria-valuenow", has ? Math.round(b.soc) : 0);
+    var res = b.reserve ? b.reserve.pct : 20;
+    $("batReserve").style.left = res + "%";
+    $("batReserveLbl").style.left = res + "%";
+    $("batReserveLbl").textContent = t("battery.reserve", { pct: nf(res, 0) });
+    if (has) {
+      var when = new Date(b.reading_at * 1000).toLocaleString(LANG, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+      $("batLast").textContent = b.current === null || b.current === undefined
+        ? t("battery.last", { v: nf(b.voltage, 2), time: when })
+        : t("battery.last_amps", { v: nf(b.voltage, 2), a: nf(b.current, 1), time: when });
+      $("batStored").textContent = nf(b.stored_kwh, 3) + " kWh \u00b7 " + t("battery.of", { cap: nf(b.capacity.kwh, 2) });
+      $("batUsable").textContent = nf(b.usable_kwh, 3) + " kWh";
+    } else {
+      $("batLast").textContent = t("battery.none");
+      $("batStored").textContent = "--";
+      $("batUsable").textContent = "--";
+    }
+    $("batNeedLbl").textContent = t(cooking ? "battery.need_left" : "battery.need");
+    $("batNeed").textContent = nf(plan.need_kwh || 0, 3) + " kWh";
+    var v = $("batVerdict");
+    if (has && plan.verdict) {
+      var text = plan.verdict_text || t("battery.verdict." + plan.verdict, { pct: nf(plan.covers_pct, 0) });
+      if (plan.cooks_left !== null && plan.cooks_left !== undefined) text += " " + plural("battery.cooks_left", plan.cooks_left);
+      v.textContent = text; v.dataset.verdict = plan.verdict;
+    } else { v.textContent = ""; v.dataset.verdict = ""; }
+    var nb = $("navBat");
+    if (nb) {
+      nb.hidden = !has;
+      if (has) { nb.textContent = nf(b.soc, 0) + "%"; nb.dataset.status = b.status; nb.title = $("batStatus").textContent; }
+    }
+  }
+
+  function checkBattery() {
+    var vTxt = $("batV").value.trim().replace(",", "."), aTxt = $("batA").value.trim().replace(",", ".");
+    if (!vTxt) { toast("\u26a0 " + t("battery.v_first"), true); return; }
+    var volts = Number(vTxt);
+    if (!isFinite(volts)) { toast("\u26a0 " + t("battery.v_bad"), true); return; }
+    if (aTxt) {
+      var amps = Number(aTxt);
+      if (!isFinite(amps)) { toast("\u26a0 " + t("battery.a_bad"), true); return; }
+      send("battery", { voltage: volts, current: amps });
+    } else {
+      send("battery", volts);
+    }
+    $("batV").value = "";
   }
 
   /* ---------- render ---------- */
@@ -372,10 +469,11 @@
     renderAmount(st);
     renderSolar(st.solar, st.device);
     renderCharcoal(st.charcoal, st);
+    renderBattery(st.battery, st);
 
-    $("temp").textContent = st.temperature.toFixed(1);
-    $("energy").textContent = st.energy.toFixed(3);
-    $("power").textContent = Math.round(st.power);
+    $("temp").textContent = nf(st.temperature, 1); $("temp").dataset.v = st.temperature;      // data-v = plain number for the visual layer
+    $("energy").textContent = nf(st.energy, 3); $("energy").dataset.v = st.energy;
+    $("power").textContent = Math.round(st.power); $("power").dataset.v = st.power;
     $("timer").textContent = fmtTime(st.remaining);
 
     $("tempBar").style.width = Math.min(100, st.temperature / 130 * 100) + "%";
@@ -384,14 +482,21 @@
     $("progBar").style.width = (st.progress * 100) + "%";
 
     var sb = $("stateBadge");
-    sb.textContent = st.state;
+    sb.textContent = st.state_text || t("state." + st.state);
+    sb.dataset.state = st.state;                                   // the visual layer reads this, never the text
     sb.className = "badge rounded-pill state-badge st-" + st.state;
-    $("modeBadge").textContent = st.mode;
+    $("modeBadge").textContent = st.mode_text || t("mode." + st.mode);
+    var fn = $("foodNow");
+    if (fn && FOODS[st.food]) fn.textContent = FOODS[st.food].icon + " " + (st.food_text || t("food." + st.food));
+    document.querySelectorAll("#foodRow [data-food]").forEach(function (c) {
+      var pf = st.foods && st.foods[c.dataset.food];
+      if (pf) c.dataset.m = pf.kind_text || t(pf.pressure ? "kind.pressure" : "kind.open");
+    });
 
     document.querySelectorAll("[data-food]").forEach(function (c) { c.classList.toggle("on", c.dataset.food === st.food); });
     document.querySelectorAll("[data-mode]").forEach(function (c) { c.classList.toggle("on", c.dataset.mode === st.mode); });
 
-    $("pressureTxt").textContent = st.pressure ? "on" : "off";
+    $("pressureTxt").textContent = st.pressure ? t("pressure.on") : t("pressure.off");
     $("pressureBtn").classList.toggle("on", !!st.pressure);
 
     // sliders follow the server unless the user is dragging one
@@ -422,7 +527,8 @@
     if (st.ready && !readyShown) {
       readyShown = true;
       var r = st.ready_reason;
-      $("readyReason").textContent = r ? r.charAt(0).toUpperCase() + r.slice(1) + "." : "Cook complete.";
+      var rt = st.ready_reason_text || r || t("ready.default");
+      $("readyReason").textContent = cap1(rt) + ".";
       readyModal.show();
       if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
     }
@@ -432,7 +538,7 @@
   /* ---------- polling ---------- */
   function setOnline(on) {
     $("netDot").className = "bi bi-circle-fill me-1 " + (on ? "text-success" : "text-danger");
-    $("netTxt").textContent = on ? "live" : "offline";
+    $("netTxt").textContent = t(on ? "net.live" : "net.offline");
   }
 
   /* One poll at a time: the next one is scheduled only after the previous answer arrived, and never sooner
@@ -456,7 +562,7 @@
         if (t0 >= lastCmdDone && !busyUI()) render(j);   // never overwrite a press that is still being saved
         setOnline(true); pollFails = 0;
       })
-      .catch(function () { if (++pollFails >= 3) setOnline(false); })
+      .catch(function (e) { if (window.console) console.warn("state poll failed:", e); if (++pollFails >= 3) setOnline(false); })
       .then(function () {
         pollBusy = false;
         schedulePoll(Math.max(POLL_MS, Math.min(4000, Date.now() - t0)));
@@ -473,7 +579,7 @@
     if ($("calBtn")) {
       var doCal = function () {
         var v = $("calRef").value.trim();
-        if (!v) { toast("\u26a0 Type the true sunlight in W/m\u00b2 first", true); return; }
+        if (!v) { toast("\u26a0 " + t("toast.cal_need"), true); return; }
         send("solar_cal", v);
       };
       $("calBtn").addEventListener("click", doCal);
@@ -483,7 +589,7 @@
     document.querySelectorAll("[data-copy]").forEach(function (b) {
       b.addEventListener("click", function () {
         var txt = $(b.dataset.copy).textContent;
-        if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { toast("\u2713 Copied"); });
+        if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { toast("\u2713 " + t("toast.copied")); });
       });
     });
 
@@ -504,20 +610,28 @@
 
     function setAmount() {
       var q = $("qtyInput"), v = parseFloat(String(q.value).replace(",", "."));
-      if (!isFinite(v) || v < 0.05 || v > 100) { toast("⚠ Enter an amount from 0.05 to 100 kg", true); return; }
+      if (!isFinite(v) || v < 0.05 || v > 100) { toast("⚠ " + t("toast.amount_range"), true); return; }
       send("quantity", v);
     }
     $("qtyBtn").addEventListener("click", setAmount);
     $("qtyInput").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); setAmount(); } });
     $("qtyInput").addEventListener("change", setAmount);
 
+    if ($("batCheck")) {
+      $("batCheck").addEventListener("click", checkBattery);
+      $("batV").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); checkBattery(); } });
+      $("batA").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); checkBattery(); } });
+      $("batClear").addEventListener("click", function () { send("battery_clear"); });
+    }
+
     if (SIMPLE || !HAS_CHART) {
       $("charts").classList.add("d-none");
       if (SIMPLE) $("simpleNote").classList.remove("d-none");
     } else {
-      makeChart("tempChart", "#e94560", 20, 130);
-      makeChart("energyChart", "#f1c40f", 0, ENERGY_CAP);
-      makeChart("powerChart", "#2ecc71", 0, 100);
+      var cv = function (n, fb) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim() || fb; };
+      makeChart("tempChart", cv("--flame", "#9c3b22"), 20, 130);
+      makeChart("energyChart", cv("--sun", "#b3822a"), 0, ENERGY_CAP);
+      makeChart("powerChart", cv("--leaf", "#2f6b4f"), 0, 100);
     }
 
     document.addEventListener("visibilitychange", function () { if (!document.hidden) poll(); });

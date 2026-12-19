@@ -13,6 +13,8 @@ import time
 from collections import deque
 from datetime import datetime, timedelta, timezone
 
+from . import battery as battery_mod
+
 try:
     from zoneinfo import ZoneInfo
     _SUN_TZ = ZoneInfo(os.environ.get("BILLING_TIME_ZONE", "Africa/Kigali"))
@@ -122,6 +124,11 @@ def clamp_kg(key, kg):
     return max(MIN_KG, min(MAX_INPUT_KG, round(float(kg), 2)))
 
 
+def _g(x, digits):
+    """Number as text with at most ``digits`` decimals and no trailing zeros (63.0 -> '63')."""
+    return ("%.*f" % (digits, x)).rstrip("0").rstrip(".") if digits else "%d" % round(x)
+
+
 MODES = ("AUTO", "MANUAL", "SEMI")
 COOKING_STATES = ("PREHEAT", "BOIL", "SIMMER")
 
@@ -162,6 +169,7 @@ class SmartCooker:
         self.solar_sensor_at = None    # when it was posted (epoch seconds)
         self.solar_mv = None           # last raw millivolts posted by the solar-cell sensor
         self.solar_cal = None          # this cooker's calibration factor (W/m2 per mV); None = default
+        self.battery = None            # last battery voltage reading (see cooker/battery.py); None = no reading
         self.history = deque(maxlen=HISTORY_LEN)
         self._last_tick = time.time()
 
@@ -249,7 +257,10 @@ class SmartCooker:
                 # the cap, the energy-cap safety stop below ends the cook early (food not fully cooked).
                 budget = self.energy_budget or ENERGY_CAP_KWH
                 increment = (self.power / 100.0) * (budget / cooking_seconds) * sim_dt
+                before = self.energy
                 self.energy = min(self.energy + increment, ENERGY_CAP_KWH)
+                if self.battery is not None:       # the battery estimate falls as the cooker draws power
+                    battery_mod.draw(self.battery, self.energy - before)
 
                 self.elapsed += sim_dt
                 self.remaining = max(0.0, cooking_seconds - self.elapsed)
@@ -286,7 +297,7 @@ class SmartCooker:
         "temperature", "energy", "elapsed", "cooking_seconds", "remaining",
         "should_shutdown", "started_at", "ready_at", "ready_reason",
         "cook_open", "finished_cooks", "quantity_kg", "energy_budget",
-        "solar_manual", "solar_sensor", "solar_sensor_at", "solar_mv", "solar_cal", "booked",
+        "solar_manual", "solar_sensor", "solar_sensor_at", "solar_mv", "solar_cal", "booked", "battery",
     )
 
     def to_dict(self):
@@ -315,6 +326,7 @@ class SmartCooker:
             c.quantity_kg = FOODS[c.current_food]["default_kg"]
         if not data.get("energy_budget"):                  # saved before amounts existed
             c.energy_budget = round(energy_estimate_kwh(c.current_food, c.quantity_kg), 4)
+        c.battery = battery_mod.clean_reading(data.get("battery"))      # old saved cookers have none
         if c.mode not in MODES:
             c.mode = "AUTO"
         if c.state not in ("IDLE", "READY") + COOKING_STATES:
@@ -493,6 +505,31 @@ class SmartCooker:
             self.solar_manual = w
             return True, "solar=%d (test)" % int(round(w))
 
+    # -- battery state of charge ---------------------------------------------
+    def set_battery(self, value, now=None):
+        """Store a battery reading. ``value`` = volts (a number) or {"voltage": V, "current": A}."""
+        current = None
+        if isinstance(value, dict):
+            voltage, current = value.get("voltage", value.get("v")), value.get("current", value.get("a"))
+        else:
+            voltage = value
+        reading = battery_mod.make_reading(voltage, current, now=now)      # raises ValueError if it cannot be right
+        with self.lock:
+            self.battery = reading
+            return True, "battery=%s%% from %s V" % (_g(battery_mod.current_soc(reading), 1), _g(reading["voltage"], 2))
+
+    def clear_battery(self):
+        with self.lock:
+            self.battery = None
+            return True, "battery cleared"
+
+    def battery_snapshot(self):
+        """Battery block of the state JSON, with the plan check for the cook that is planned or running."""
+        with self.lock:
+            full = min(float(self.energy_budget), ENERGY_CAP_KWH)           # what a whole cook of this batch uses
+            need = max(0.0, full - self.energy) if self.state in COOKING_STATES else full
+            return battery_mod.snapshot(self.battery, need, full)
+
     # -- commands ----------------------------------------------------------
     def start(self):
         with self.lock:
@@ -635,6 +672,8 @@ class SmartCooker:
             "speed": lambda: self.set_sim_speed(value),
             "solar": lambda: self.set_solar(value),
             "solar_cal": lambda: self.calibrate_solar(value),
+            "battery": lambda: self.set_battery(value),
+            "battery_clear": lambda: self.clear_battery(),
         }
         if command not in table:
             raise ValueError("unknown command: %s" % command)
@@ -684,6 +723,7 @@ class SmartCooker:
                 "ready_reason": self.ready_reason,
                 "ready_at": self.ready_at,
                 "solar": self.solar_advice(),
+                "battery": self.battery_snapshot(),
                 "history": list(self.history),
                 "server_time": round(time.time(), 3),
             }

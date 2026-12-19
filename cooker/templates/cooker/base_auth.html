@@ -1,5 +1,5 @@
-{% load static %}<!DOCTYPE html>
-<html lang="en" data-bs-theme="dark">
+{% load static i18n %}<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}" data-bs-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -55,9 +55,15 @@ details summary{list-style:none;cursor:pointer}details summary::-webkit-details-
 details form{display:flex;gap:8px;margin-top:10px}details input{padding:9px 12px}
 .new{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.new input{flex:1;min-width:180px}
 .empty{text-align:center;padding:36px 12px;color:var(--mu)}
+.langbar{display:flex;justify-content:flex-end;margin-bottom:10px}
+.lang-switch{display:inline-flex;gap:2px;padding:3px;border-radius:99px;background:var(--card2);border:1px solid var(--line)}
+.lang-switch button{border:0;background:transparent;color:var(--mu);font:inherit;font-weight:700;font-size:.74rem;letter-spacing:.06em;padding:0 12px;min-height:34px;border-radius:99px;cursor:pointer}
+.lang-switch button:hover{color:var(--tx)}.lang-switch button.on{background:linear-gradient(135deg,#ff8a4c,#f2541b);color:#fff}
+.bat{display:inline-flex;align-items:center;gap:5px;font-weight:700;font-size:.82rem;color:var(--mint)}
+.bat[data-status=GOOD]{color:var(--mint)}.bat[data-status=LOW]{color:var(--amb)}.bat[data-status=CRITICAL]{color:var(--rose)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <script>try{var t=localStorage.getItem('ss-theme');if(t)document.documentElement.dataset.bsTheme=t}catch(e){}</script>
 </head>
-<body><div class="wrap">{% block content %}{% endblock %}</div></body>
+<body><div class="wrap"><div class="langbar">{% include "cooker/_lang_switch.html" %}</div>{% block content %}{% endblock %}</div></body>
 </html>

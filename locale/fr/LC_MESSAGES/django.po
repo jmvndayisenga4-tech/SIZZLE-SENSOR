@@ -1,0 +1,1496 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-19 19:04+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid ""
+"Your account is waiting for admin approval (or has been disabled). Please "
+"try again later."
+msgstr ""
+"Votre compte est en attente d’approbation par un administrateur (ou a été "
+"désactivé). Veuillez réessayer plus tard."
+
+msgid "IDLE"
+msgstr "INACTIF"
+
+msgid "PREHEAT"
+msgstr "PRÉCHAUFFAGE"
+
+msgid "BOIL"
+msgstr "ÉBULLITION"
+
+msgid "SIMMER"
+msgstr "MIJOTAGE"
+
+msgid "READY"
+msgstr "PRÊT"
+
+msgid "AUTO"
+msgstr "AUTO"
+
+msgid "MANUAL"
+msgstr "MANUEL"
+
+msgid "SEMI"
+msgstr "SEMI"
+
+msgid "Beans"
+msgstr "Haricots"
+
+msgid "Maize"
+msgstr "Maïs"
+
+msgid "Cassava"
+msgstr "Manioc"
+
+msgid "Rice"
+msgstr "Riz"
+
+msgid "Potato"
+msgstr "Pomme de terre"
+
+msgid "beans"
+msgstr "haricots"
+
+msgid "maize"
+msgstr "maïs"
+
+msgid "cassava"
+msgstr "manioc"
+
+msgid "rice"
+msgstr "riz"
+
+msgid "potato"
+msgstr "pomme de terre"
+
+msgid "Pressure cooker"
+msgstr "Autocuiseur"
+
+msgid "Open pot"
+msgstr "Marmite ouverte"
+
+msgid "cook complete"
+msgstr "cuisson terminée"
+
+msgid "energy cap reached"
+msgstr "plafond d’énergie atteint"
+
+msgid "shutdown requested"
+msgstr "arrêt demandé"
+
+msgid "stopped"
+msgstr "arrêté"
+
+msgid "reset"
+msgstr "réinitialisé"
+
+msgctxt "solar level"
+msgid "HIGH"
+msgstr "ÉLEVÉ"
+
+msgctxt "solar level"
+msgid "MEDIUM"
+msgstr "MOYEN"
+
+msgctxt "solar level"
+msgid "LOW"
+msgstr "FAIBLE"
+
+msgctxt "solar level"
+msgid "NO SENSOR"
+msgstr "AUCUN CAPTEUR"
+
+msgid "solar cell (live)"
+msgstr "cellule solaire (en direct)"
+
+msgid "test value"
+msgstr "valeur d’essai"
+
+msgid "simulated sun"
+msgstr "soleil simulé"
+
+msgid "no sensor"
+msgstr "pas de capteur"
+
+msgid ""
+"No sunlight reading: the solar-cell sensor is not connected or has stopped "
+"sending. Cooking is not blocked. Connect the sensor, or press a test button "
+"to try a sun level."
+msgstr ""
+"Aucune mesure d’ensoleillement : le capteur de la cellule solaire n’est pas "
+"connecté ou a cessé d’envoyer des données. La cuisson n’est pas bloquée. "
+"Branchez le capteur ou appuyez sur un bouton d’essai pour tester un niveau "
+"d’ensoleillement."
+
+msgid ""
+"Solar intensity is high please cook because the power [radiation] is high to"
+" cook."
+msgstr ""
+"L’intensité solaire est élevée : cuisinez maintenant, car le rayonnement est"
+" suffisant pour cuire."
+
+msgid ""
+"Solar intensity is low - do not cook hard food (beans, maize, cassava) "
+"because power radiation is too low."
+msgstr ""
+"L’intensité solaire est faible : ne cuisez pas d’aliments durs (haricots, "
+"maïs, manioc), car le rayonnement est trop faible."
+
+#, python-format
+msgid "%(food)s is a soft food and may still cook, but slowly."
+msgstr ""
+"%(food)s est un aliment tendre et peut quand même cuire, mais lentement."
+
+msgid ""
+"Solar intensity is moderate - soft food (rice, potato) is fine; hard food "
+"(beans, maize, cassava) will be slow, so wait for stronger sun if you can."
+msgstr ""
+"L’intensité solaire est modérée : les aliments tendres (riz, pomme de terre)"
+" conviennent ; les aliments durs (haricots, maïs, manioc) seront lents, "
+"attendez un soleil plus fort si possible."
+
+msgctxt "battery status"
+msgid "FULL"
+msgstr "PLEINE"
+
+msgctxt "battery status"
+msgid "GOOD"
+msgstr "BONNE"
+
+msgctxt "battery status"
+msgid "LOW"
+msgstr "FAIBLE"
+
+msgctxt "battery status"
+msgid "CRITICAL"
+msgstr "CRITIQUE"
+
+msgid "The battery has enough charge for this cook."
+msgstr "La batterie a assez de charge pour cette cuisson."
+
+#, python-format
+msgid ""
+"The battery covers about %(pct)s%% of this cook. The solar panels must "
+"supply the rest."
+msgstr ""
+"La batterie couvre environ %(pct)s%% de cette cuisson. Les panneaux solaires"
+" doivent fournir le reste."
+
+msgid "Not enough charge: charge the battery first."
+msgstr "Charge insuffisante : rechargez d’abord la batterie."
+
+msgid "January"
+msgstr "janvier"
+
+msgid "February"
+msgstr "février"
+
+msgid "March"
+msgstr "mars"
+
+msgid "April"
+msgstr "avril"
+
+msgid "May"
+msgstr "mai"
+
+msgid "June"
+msgstr "juin"
+
+msgid "July"
+msgstr "juillet"
+
+msgid "August"
+msgstr "août"
+
+msgid "September"
+msgstr "septembre"
+
+msgid "October"
+msgstr "octobre"
+
+msgid "November"
+msgstr "novembre"
+
+msgid "December"
+msgstr "décembre"
+
+#, python-format
+msgid "%(month)s %(year)s"
+msgstr "%(month)s %(year)s"
+
+msgid "REG residential tariff (Oct 2025)"
+msgstr "Tarif résidentiel REG (oct. 2025)"
+
+#, python-format
+msgid "above %(lo)s kWh"
+msgstr "au-dessus de %(lo)s kWh"
+
+#, python-format
+msgid "%(lo)s-%(hi)s kWh"
+msgstr "%(lo)s-%(hi)s kWh"
+
+msgid "started"
+msgstr "démarré"
+
+msgid "already cooking"
+msgstr "déjà en cuisson"
+
+#, python-format
+msgid "mode=%(mode)s"
+msgstr "mode=%(mode)s"
+
+#, python-format
+msgid "food=%(food)s"
+msgstr "aliment=%(food)s"
+
+#, python-format
+msgid "amount=%(kg)s kg"
+msgstr "quantité=%(kg)s kg"
+
+#, python-format
+msgid "power=%(n)s"
+msgstr "puissance=%(n)s"
+
+msgid "pressure=True"
+msgstr "pression=Vrai"
+
+msgid "pressure=False"
+msgstr "pression=Faux"
+
+#, python-format
+msgid "target=%(n)s"
+msgstr "cible=%(n)s"
+
+#, python-format
+msgid "speed=%(n)s"
+msgstr "vitesse=%(n)s"
+
+msgid "solar=auto"
+msgstr "solaire=auto"
+
+#, python-format
+msgid "solar=%(w)s (test)"
+msgstr "solaire=%(w)s (essai)"
+
+#, python-format
+msgid "solar=%(w)s"
+msgstr "solaire=%(w)s"
+
+msgid "stop the cook before changing the amount"
+msgstr "arrêtez la cuisson avant de changer la quantité"
+
+#, python-format
+msgid "solar factor reset to the default (%(f)s W/m2 per mV)"
+msgstr "facteur solaire rétabli à la valeur par défaut (%(f)s W/m2 par mV)"
+
+#, python-format
+msgid "calibrated: %(f)s W/m2 per mV (%(mv)s mV = %(w)s W/m2)"
+msgstr "étalonné : %(f)s W/m2 par mV (%(mv)s mV = %(w)s W/m2)"
+
+msgid ""
+"no live solar-cell reading - connect the sensor first, then calibrate in "
+"daylight"
+msgstr ""
+"aucune mesure solaire en direct : branchez d’abord le capteur, puis "
+"étalonnez en plein jour"
+
+#, python-format
+msgid ""
+"the cell gives only %(mv)s mV - wait for stronger sun (at least %(min)s mV) "
+"to calibrate"
+msgstr ""
+"la cellule ne donne que %(mv)s mV : attendez un soleil plus fort (au moins "
+"%(min)s mV) pour étalonner"
+
+#, python-format
+msgid "battery=%(soc)s%% from %(v)s V"
+msgstr "batterie=%(soc)s%% à partir de %(v)s V"
+
+msgid "battery cleared"
+msgstr "batterie effacée"
+
+#, python-format
+msgid "mode must be one of %(modes)s"
+msgstr "le mode doit être l’un de : %(modes)s"
+
+#, python-format
+msgid "food must be one of %(foods)s"
+msgstr "l’aliment doit être l’un de : %(foods)s"
+
+msgid "amount must be a number of kg"
+msgstr "la quantité doit être un nombre de kg"
+
+#, python-format
+msgid "enter an amount between %(lo)s and %(hi)s kg"
+msgstr "saisissez une quantité entre %(lo)s et %(hi)s kg"
+
+msgid "power must be a number 0-100"
+msgstr "la puissance doit être un nombre de 0 à 100"
+
+msgid "target must be a number"
+msgstr "la cible doit être un nombre"
+
+msgid "speed must be a number"
+msgstr "la vitesse doit être un nombre"
+
+msgid "solar must be a number (W/m2) or 'auto'"
+msgstr "« solar » doit être un nombre (W/m2) ou « auto »"
+
+#, python-format
+msgid "solar must be between 0 and %(max)s W/m2"
+msgstr "« solar » doit être compris entre 0 et %(max)s W/m2"
+
+msgid "solar must be a number (W/m2)"
+msgstr "« solar » doit être un nombre (W/m2)"
+
+msgid "send \"mv\" (millivolts from the solar cell) or \"solar\" (W/m2)"
+msgstr "envoyez « mv » (millivolts de la cellule solaire) ou « solar » (W/m2)"
+
+msgid "mv must be a number (millivolts across the shunt)"
+msgstr "« mv » doit être un nombre (millivolts aux bornes du shunt)"
+
+#, python-format
+msgid "mv must be between 0 and %(max)s (check the solar-cell wiring)"
+msgstr ""
+"« mv » doit être compris entre 0 et %(max)s (vérifiez le câblage de la "
+"cellule solaire)"
+
+msgid "enter the true sunlight in W/m2 (a number), or 'default'"
+msgstr "saisissez l’ensoleillement réel en W/m2 (un nombre), ou « default »"
+
+#, python-format
+msgid "reference must be between 0 and %(max)s W/m2"
+msgstr "la référence doit être comprise entre 0 et %(max)s W/m2"
+
+#, python-format
+msgid ""
+"that gives %(f)s W/m2 per mV, outside %(lo)s-%(hi)s: check the reference "
+"value, the shunt resistor and the wiring"
+msgstr ""
+"cela donne %(f)s W/m2 par mV, hors de %(lo)s-%(hi)s : vérifiez la référence,"
+" la résistance shunt et le câblage"
+
+#, python-format
+msgid "unknown command: %(cmd)s"
+msgstr "commande inconnue : %(cmd)s"
+
+msgid "battery voltage must be a number (volts)"
+msgstr "la tension de la batterie doit être un nombre (volts)"
+
+#, python-format
+msgid "battery voltage must be between %(lo)s and %(hi)s V"
+msgstr "la tension de la batterie doit être comprise entre %(lo)s et %(hi)s V"
+
+msgid "battery current must be a number (amps)"
+msgstr "le courant de la batterie doit être un nombre (ampères)"
+
+#, python-format
+msgid "battery current must be between -%(max)s and %(max2)s A"
+msgstr ""
+"le courant de la batterie doit être compris entre -%(max)s et %(max2)s A"
+
+msgid "login required"
+msgstr "connexion requise"
+
+msgid "server busy, retrying"
+msgstr "serveur occupé, nouvelle tentative"
+
+msgid "cooker not found"
+msgstr "cuiseur introuvable"
+
+msgid "body must be a JSON object"
+msgstr "le corps doit être un objet JSON"
+
+msgid "missing 'command'"
+msgstr "« command » manquant"
+
+msgid "missing device key"
+msgstr "clé d’appareil manquante"
+
+msgid "wrong cooker or device key"
+msgstr "cuiseur ou clé d’appareil incorrect"
+
+#, python-format
+msgid "internal error: %(e)s"
+msgstr "erreur interne : %(e)s"
+
+msgid "qrcode not installed"
+msgstr "qrcode non installé"
+
+#, python-format
+msgid "qr failed: %(e)s"
+msgstr "échec du QR : %(e)s"
+
+msgid "The server took too long, please try again"
+msgstr "Le serveur a mis trop de temps, veuillez réessayer"
+
+msgid "Cooking is done"
+msgstr "La cuisson est terminée"
+
+msgid "Copied"
+msgstr "Copié"
+
+msgid "Type the true sunlight in W/m² first"
+msgstr "Saisissez d’abord l’ensoleillement réel en W/m²"
+
+msgid "Enter an amount from 0.05 to 100 kg"
+msgstr "Saisissez une quantité de 0,05 à 100 kg"
+
+msgid "request failed"
+msgstr "la requête a échoué"
+
+msgid "live"
+msgstr "en direct"
+
+msgid "offline"
+msgstr "hors ligne"
+
+msgid "Sets everything for you"
+msgstr "Règle tout pour vous"
+
+msgid "You set power and heat"
+msgstr "Vous réglez la puissance et la chaleur"
+
+msgid "A bit of both"
+msgstr "Un peu des deux"
+
+msgid "on"
+msgstr "activée"
+
+msgid "off"
+msgstr "désactivée"
+
+msgid "5–6 people"
+msgstr "5 à 6 personnes"
+
+#, python-format
+msgid "%(cur)s so far this cook"
+msgstr "%(cur)s jusqu’ici pour cette cuisson"
+
+#, python-format
+msgid "%(cur)s last cook"
+msgstr "%(cur)s pour la dernière cuisson"
+
+#, python-format
+msgid "Block %(n)s (%(label)s)"
+msgstr "Tranche %(n)s (%(label)s)"
+
+#, python-format
+msgid "%(kwh)s kWh left at this rate"
+msgstr "%(kwh)s kWh restants à ce tarif"
+
+#, python-format
+msgid "incl. %(vat)s%% VAT"
+msgstr "dont %(vat)s%% de TVA"
+
+msgid "excl. VAT"
+msgstr "hors TVA"
+
+msgid "No finished cooks yet."
+msgstr "Aucune cuisson terminée pour l’instant."
+
+msgid "Cook"
+msgstr "Cuisson"
+
+#, python-format
+msgid "%(cost)s %(cur)s/kg"
+msgstr "%(cost)s %(cur)s/kg"
+
+#, python-format
+msgid "This cook: %(kg)s kg, %(kwh)s kWh = %(cost)s %(cur)s"
+msgstr "Cette cuisson : %(kg)s kg, %(kwh)s kWh = %(cost)s %(cur)s"
+
+#, python-format
+msgid "This cook: %(kwh)s kWh = %(cost)s %(cur)s"
+msgstr "Cette cuisson : %(kwh)s kWh = %(cost)s %(cur)s"
+
+#, python-format
+msgid ""
+"%(food)s, %(kg)s kg: needs about %(need)s kWh, more than the %(cap)s kWh "
+"cap. The cooker would stop at the cap (about %(pct)s%% cooked, up to "
+"%(cost)s %(cur)s). Cook it in %(batches)s batches of up to %(max)s kg "
+"instead."
+msgstr ""
+"%(food)s, %(kg)s kg : nécessite environ %(need)s kWh, soit plus que le "
+"plafond de %(cap)s kWh. Le cuiseur s’arrêterait au plafond (environ "
+"%(pct)s%% cuit, jusqu’à %(cost)s %(cur)s). Cuisez-le plutôt en %(batches)s "
+"fournées de %(max)s kg maximum."
+
+#, python-format
+msgid ""
+"%(food)s, %(kg)s kg: about %(need)s kWh, %(cost)s %(cur)s (%(perkg)s "
+"%(cur)s/kg), %(min)s min, add %(water)s L water."
+msgstr ""
+"%(food)s, %(kg)s kg : environ %(need)s kWh, %(cost)s %(cur)s (%(perkg)s "
+"%(cur)s/kg), %(min)s min, ajoutez %(water)s L d’eau."
+
+#, python-format
+msgid ""
+"%(food)s, %(kg)s kg: about %(need)s kWh, %(cost)s %(cur)s, %(min)s min, add "
+"%(water)s L water."
+msgstr ""
+"%(food)s, %(kg)s kg : environ %(need)s kWh, %(cost)s %(cur)s, %(min)s min, "
+"ajoutez %(water)s L d’eau."
+
+msgid "calibrated for this cell"
+msgstr "étalonné pour cette cellule"
+
+msgid "default factor"
+msgstr "facteur par défaut"
+
+#, python-format
+msgid "%(cur)s charcoal saved so far"
+msgstr "%(cur)s de charbon économisés jusqu’ici"
+
+#, python-format
+msgid "next report after %(more)s more"
+msgstr "prochain rapport après %(more)s de plus"
+
+#, python-format
+msgid "Report #%(n)s · trials %(a)s–%(b)s"
+msgstr "Rapport n° %(n)s · essais %(a)s–%(b)s"
+
+#, python-format
+msgid ""
+"Solar energy used: %(kwh)s kWh (worth %(cost)s %(cur)s at the REG tariff)"
+msgstr ""
+"Énergie solaire utilisée : %(kwh)s kWh (valant %(cost)s %(cur)s au tarif "
+"REG)"
+
+#, python-format
+msgid "Charcoal it replaces: %(kg)s kg (%(cost)s %(cur)s)"
+msgstr "Charbon remplacé : %(kg)s kg (%(cost)s %(cur)s)"
+
+#, python-format
+msgid "Charcoal cost saved: %(saved)s %(cur)s"
+msgstr "Économie de charbon : %(saved)s %(cur)s"
+
+#, python-format
+msgid ""
+"%(per)s-trial report ready: charcoal saved %(saved)s %(cur)s over the last "
+"%(per)s cooks."
+msgstr ""
+"Rapport de %(per)s essais prêt : %(saved)s %(cur)s de charbon économisés sur"
+" les %(per)s dernières cuissons."
+
+msgid "No reading yet. Measure the battery voltage and type it below."
+msgstr ""
+"Aucune mesure pour l’instant. Mesurez la tension de la batterie et "
+"saisissez-la ci-dessous."
+
+#, python-format
+msgid "Last reading: %(v)s V at %(time)s"
+msgstr "Dernière mesure : %(v)s V à %(time)s"
+
+#, python-format
+msgid "Last reading: %(v)s V, %(a)s A at %(time)s"
+msgstr "Dernière mesure : %(v)s V, %(a)s A à %(time)s"
+
+msgid "Needed for this cook"
+msgstr "Nécessaire pour cette cuisson"
+
+msgid "Still needed for this cook"
+msgstr "Encore nécessaire pour cette cuisson"
+
+#, python-format
+msgid "Reserve %(pct)s%%"
+msgstr "Réserve %(pct)s%%"
+
+msgid "Type the battery voltage first (for example 13.1)"
+msgstr "Saisissez d’abord la tension de la batterie (par exemple 13,1)"
+
+msgid "Enter the voltage as a number of volts"
+msgstr "Saisissez la tension en volts"
+
+msgid "Enter the current as a number of amps"
+msgstr "Saisissez le courant en ampères"
+
+#, python-format
+msgid "of %(cap)s kWh"
+msgstr "sur %(cap)s kWh"
+
+#, python-format
+msgid "above the %(pct)s%% reserve"
+msgstr "au-dessus de la réserve de %(pct)s%%"
+
+#, python-format
+msgid "%(n)s trial done"
+msgid_plural "%(n)s trials done"
+msgstr[0] "%(n)s essai terminé"
+msgstr[1] "%(n)s essais terminés"
+
+#, python-format
+msgid "Finish %(n)s cook to get the first charcoal-savings report."
+msgid_plural "Finish %(n)s cooks to get the first charcoal-savings report."
+msgstr[0] ""
+"Terminez %(n)s cuisson pour obtenir le premier rapport d’économie de "
+"charbon."
+msgstr[1] ""
+"Terminez %(n)s cuissons pour obtenir le premier rapport d’économie de "
+"charbon."
+
+#, python-format
+msgid "%(n)s full cook left"
+msgid_plural "%(n)s full cooks left"
+msgstr[0] "%(n)s cuisson complète restante"
+msgstr[1] "%(n)s cuissons complètes restantes"
+
+#, python-format
+msgid ""
+"Please enter a correct %(username)s and password. Note that both fields may "
+"be case-sensitive."
+msgstr ""
+"Saisissez un %(username)s et un mot de passe valides. Remarquez que chacun "
+"de ces champs est sensible à la casse (différenciation des "
+"majuscules/minuscules)."
+
+msgid "This account is inactive."
+msgstr "Ce compte est inactif."
+
+msgid "username"
+msgstr "nom d’utilisateur"
+
+msgid "password"
+msgstr "mot de passe"
+
+msgid "Password"
+msgstr "Mot de passe"
+
+msgid "Password confirmation"
+msgstr "Confirmation du mot de passe"
+
+msgid "Enter the same password as before, for verification."
+msgstr "Saisissez le même mot de passe que précédemment, pour vérification."
+
+msgid "The two password fields didn’t match."
+msgstr "Les deux mots de passe ne correspondent pas."
+
+msgid "A user with that username already exists."
+msgstr "Un utilisateur avec ce nom existe déjà."
+
+msgid "Required. 150 characters or fewer. Letters, digits and @/./+/-/_ only."
+msgstr ""
+"Requis. 150 caractères maximum. Uniquement des lettres, nombres et les "
+"caractères « @ », « . », « + », « - » et « _ »."
+
+msgid ""
+"Enter a valid username. This value may contain only unaccented lowercase a-z"
+" and uppercase A-Z letters, numbers, and @/./+/-/_ characters."
+msgstr ""
+"Saisissez un nom d’utilisateur valide. Il ne peut contenir que des lettres "
+"non accentuées (de a à z ou de A à Z), des nombres ou les caractères « @ », "
+"« . », « + », « - » et « _ »."
+
+msgid ""
+"Enter a valid username. This value may contain only letters, numbers, and "
+"@/./+/-/_ characters."
+msgstr ""
+"Saisissez un nom d’utilisateur valide. Il ne peut contenir que des lettres, "
+"des nombres ou les caractères « @ », « . », « + », « - » et « _ »."
+
+msgid "This field is required."
+msgstr "Ce champ est obligatoire."
+
+msgid "Enter a valid email address."
+msgstr "Saisissez une adresse de courriel valide."
+
+msgid "Your password can’t be too similar to your other personal information."
+msgstr ""
+"Votre mot de passe ne peut pas trop ressembler à vos autres informations "
+"personnelles."
+
+#, python-format
+msgid "The password is too similar to the %(verbose_name)s."
+msgstr "Le mot de passe est trop semblable au champ « %(verbose_name)s »."
+
+msgid "Your password can’t be a commonly used password."
+msgstr ""
+"Votre mot de passe ne peut pas être un mot de passe couramment utilisé."
+
+msgid "This password is too common."
+msgstr "Ce mot de passe est trop courant."
+
+msgid "Your password can’t be entirely numeric."
+msgstr "Votre mot de passe ne peut pas être entièrement numérique."
+
+msgid "This password is entirely numeric."
+msgstr "Ce mot de passe est entièrement numérique."
+
+#, python-format
+msgid "Your password must contain at least %(min_length)d character."
+msgid_plural "Your password must contain at least %(min_length)d characters."
+msgstr[0] ""
+"Votre mot de passe doit contenir au minimum %(min_length)d caractère."
+msgstr[1] ""
+"Votre mot de passe doit contenir au minimum %(min_length)d caractères."
+
+#, python-format
+msgid ""
+"This password is too short. It must contain at least %(min_length)d "
+"character."
+msgid_plural ""
+"This password is too short. It must contain at least %(min_length)d "
+"characters."
+msgstr[0] ""
+"Ce mot de passe est trop court. Il doit contenir au minimum %(min_length)d "
+"caractère."
+msgstr[1] ""
+"Ce mot de passe est trop court. Il doit contenir au minimum %(min_length)d "
+"caractères."
+
+#, python-format
+msgid "This password is too short. It must contain at least %d character."
+msgid_plural ""
+"This password is too short. It must contain at least %d characters."
+msgstr[0] ""
+"Ce mot de passe est trop court. Il doit contenir au minimum %d caractère."
+msgstr[1] ""
+"Ce mot de passe est trop court. Il doit contenir au minimum %d caractères."
+
+#, python-format
+msgid "%(num)d year"
+msgid_plural "%(num)d years"
+msgstr[0] "%(num)d année"
+msgstr[1] "%(num)d ans"
+
+#, python-format
+msgid "%(num)d month"
+msgid_plural "%(num)d months"
+msgstr[0] "%(num)d mois"
+msgstr[1] "%(num)d mois"
+
+#, python-format
+msgid "%(num)d week"
+msgid_plural "%(num)d weeks"
+msgstr[0] "%(num)d semaine"
+msgstr[1] "%(num)d semaines"
+
+#, python-format
+msgid "%(num)d day"
+msgid_plural "%(num)d days"
+msgstr[0] "%(num)d jour"
+msgstr[1] "%(num)d jours"
+
+#, python-format
+msgid "%(num)d hour"
+msgid_plural "%(num)d hours"
+msgstr[0] "%(num)d heure"
+msgstr[1] "%(num)d heures"
+
+#, python-format
+msgid "%(num)d minute"
+msgid_plural "%(num)d minutes"
+msgstr[0] "%(num)d minute"
+msgstr[1] "%(num)d minutes"
+
+msgid ", "
+msgstr ", "
+
+msgid "jan"
+msgstr "janv."
+
+msgid "feb"
+msgstr "févr."
+
+msgid "mar"
+msgstr "mars"
+
+msgid "apr"
+msgstr "avr."
+
+msgid "may"
+msgstr "mai"
+
+msgid "jun"
+msgstr "juin"
+
+msgid "jul"
+msgstr "juil."
+
+msgid "aug"
+msgstr "août"
+
+msgid "sep"
+msgstr "sept."
+
+msgid "oct"
+msgstr "oct."
+
+msgid "nov"
+msgstr "nov."
+
+msgid "dec"
+msgstr "déc."
+
+msgid "Language"
+msgstr "Langue"
+
+msgid "Admin"
+msgstr "Admin"
+
+msgid "Admin <span>dashboard</span>"
+msgstr "Tableau de bord <span>admin</span>"
+
+#, python-format
+msgid "Signed in as %(name)s"
+msgstr "Connecté en tant que %(name)s"
+
+msgid "My cookers"
+msgstr "Mes cuiseurs"
+
+msgid "Users"
+msgstr "Utilisateurs"
+
+msgid "Active"
+msgstr "Actifs"
+
+msgid "Waiting approval"
+msgstr "En attente d’approbation"
+
+msgid "Admins"
+msgstr "Administrateurs"
+
+msgid "Cookers"
+msgstr "Cuiseurs"
+
+#, python-format
+msgid "kWh this month · %(counter)s cook"
+msgid_plural "kWh this month · %(counter)s cooks"
+msgstr[0] "kWh ce mois-ci · %(counter)s cuisson"
+msgstr[1] "kWh ce mois-ci · %(counter)s cuissons"
+
+msgid "RWF at REG tariff"
+msgstr "RWF au tarif REG"
+
+msgid "All cookers"
+msgstr "Tous les cuiseurs"
+
+msgid "Django admin"
+msgstr "Admin Django"
+
+msgid "Search username or email"
+msgstr "Rechercher un nom d’utilisateur ou un e-mail"
+
+msgid "Search cooker or owner"
+msgstr "Rechercher un cuiseur ou un propriétaire"
+
+msgid "All users"
+msgstr "Tous les utilisateurs"
+
+msgid "Disabled"
+msgstr "Désactivés"
+
+msgid "Search"
+msgstr "Rechercher"
+
+msgid "Waiting"
+msgstr "En attente"
+
+msgid "Superuser"
+msgstr "Superutilisateur"
+
+#, python-format
+msgid "joined %(ago)s ago"
+msgstr "inscrit il y a %(ago)s"
+
+#, python-format
+msgid "%(counter)s cooker"
+msgid_plural "%(counter)s cookers"
+msgstr[0] "%(counter)s cuiseur"
+msgstr[1] "%(counter)s cuiseurs"
+
+#, python-format
+msgid "Delete %(name)s and all their cookers?"
+msgstr "Supprimer %(name)s et tous ses cuiseurs ?"
+
+msgid "Approve"
+msgstr "Approuver"
+
+msgid "Enable"
+msgstr "Activer"
+
+msgid "Disable"
+msgstr "Désactiver"
+
+msgid "New password"
+msgstr "Nouveau mot de passe"
+
+msgid "Set"
+msgstr "Définir"
+
+msgid "Remove admin rights"
+msgstr "Retirer les droits d’admin"
+
+msgid "Make admin"
+msgstr "Rendre admin"
+
+msgid "You"
+msgstr "Vous"
+
+msgid "Protected"
+msgstr "Protégé"
+
+msgid "No users match."
+msgstr "Aucun utilisateur ne correspond."
+
+msgid "Reset this cooker to its starting state?"
+msgstr "Réinitialiser ce cuiseur à son état initial ?"
+
+msgid "Delete this cooker?"
+msgstr "Supprimer ce cuiseur ?"
+
+#, python-format
+msgid "created %(day)s · last active %(ago)s ago"
+msgstr "créé le %(day)s · dernière activité il y a %(ago)s"
+
+msgid "Reset"
+msgstr "Réinitialiser"
+
+msgid "No cookers match."
+msgstr "Aucun cuiseur ne correspond."
+
+msgid "Prev"
+msgstr "Préc."
+
+#, python-format
+msgid "Page %(number)s of %(total)s"
+msgstr "Page %(number)s sur %(total)s"
+
+msgid "Next"
+msgstr "Suiv."
+
+msgid "Sign out"
+msgstr "Se déconnecter"
+
+msgid "Waiting for approval"
+msgstr "En attente d’approbation"
+
+msgid "Admin dashboard"
+msgstr "Tableau de bord admin"
+
+msgid "Reject and delete this account?"
+msgstr "Rejeter et supprimer ce compte ?"
+
+#, python-format
+msgid "Signed up %(ago)s ago"
+msgstr "Inscrit il y a %(ago)s"
+
+msgid "No accounts are waiting right now."
+msgstr "Aucun compte en attente pour le moment."
+
+#, python-format
+msgid "Electricity cost, %(month_name)s"
+msgstr "Coût de l’électricité, %(month_name)s"
+
+msgid "cost this month"
+msgstr "coût ce mois-ci"
+
+msgid "energy used by all your cookers"
+msgstr "énergie utilisée par tous vos cuiseurs"
+
+#, python-format
+msgid "now, block %(block)s (%(label)s)"
+msgstr "actuellement, tranche %(block)s (%(label)s)"
+
+#, python-format
+msgid "%(kwh)s kWh left"
+msgstr "%(kwh)s kWh restants"
+
+#, python-format
+msgid "Includes %(vat)s%% VAT."
+msgstr "TVA de %(vat)s%% incluse."
+
+msgid "Excludes VAT."
+msgstr "TVA non incluse."
+
+msgid "Blocks restart each month."
+msgstr "Les tranches repartent chaque mois."
+
+msgid "Delete this cooker and its progress?"
+msgstr "Supprimer ce cuiseur et sa progression ?"
+
+#, python-format
+msgid "%(pct)s%% of energy cap"
+msgstr "%(pct)s%% du plafond d’énergie"
+
+msgid "Battery charge"
+msgstr "Charge de la batterie"
+
+msgid "Open"
+msgstr "Ouvrir"
+
+msgid "Rename"
+msgstr "Renommer"
+
+msgid "Save"
+msgstr "Enregistrer"
+
+msgid "You have no cookers yet. Add your first one below."
+msgstr "Vous n’avez pas encore de cuiseur. Ajoutez le premier ci-dessous."
+
+msgid "Name your new cooker (e.g. Kitchen, Office)"
+msgstr "Nommez votre nouveau cuiseur (ex. Cuisine, Bureau)"
+
+msgid "Add cooker"
+msgstr "Ajouter un cuiseur"
+
+#, python-format
+msgid ""
+"You have reached the limit of %(limit)s cookers. Delete one to add another."
+msgstr ""
+"Vous avez atteint la limite de %(limit)s cuiseurs. Supprimez-en un pour en "
+"ajouter un autre."
+
+msgid "Main menu"
+msgstr "Menu principal"
+
+msgid "Close menu"
+msgstr "Fermer le menu"
+
+msgid "Cooker"
+msgstr "Cuiseur"
+
+msgid "Dashboard"
+msgstr "Tableau de bord"
+
+msgid "Cost of usage"
+msgstr "Coût d’utilisation"
+
+msgid "Recent cooks"
+msgstr "Cuissons récentes"
+
+msgid "Sensor and testing"
+msgstr "Capteur et essais"
+
+msgid "Tools"
+msgstr "Outils"
+
+msgid "Open on your phone"
+msgstr "Ouvrir sur votre téléphone"
+
+msgid "Switch light or dark theme"
+msgstr "Basculer entre thème clair et sombre"
+
+msgid "Light / dark"
+msgstr "Clair / sombre"
+
+msgid "Lightweight mode"
+msgstr "Mode léger"
+
+msgid "Open menu"
+msgstr "Ouvrir le menu"
+
+msgid "Connection"
+msgstr "Connexion"
+
+msgid "Plan your cook"
+msgstr "Planifiez votre cuisson"
+
+msgid "Choose what you cook and how much, then press Start cooking."
+msgstr ""
+"Choisissez ce que vous cuisinez et en quelle quantité, puis appuyez sur "
+"Démarrer."
+
+msgid "Choose a food"
+msgstr "Choisissez un aliment"
+
+msgid "Food"
+msgstr "Aliment"
+
+msgid "How much are you cooking?"
+msgstr "Quelle quantité cuisinez-vous ?"
+
+msgid "Amount of food in kg"
+msgstr "Quantité d’aliment en kg"
+
+msgid "Other amount"
+msgstr "Autre quantité"
+
+msgid "Choose how much you are cooking."
+msgstr "Choisissez la quantité que vous cuisinez."
+
+msgid "How should it cook?"
+msgstr "Comment cuire ?"
+
+msgid "Cooking mode"
+msgstr "Mode de cuisson"
+
+msgid "Fine tuning"
+msgstr "Réglages fins"
+
+msgid "Temperature"
+msgstr "Température"
+
+#, python-format
+msgid "Target %(t)s"
+msgstr "Cible %(t)s"
+
+msgid "Time left"
+msgstr "Temps restant"
+
+msgid "Preheat"
+msgstr "Préchauffage"
+
+msgid "Boil"
+msgstr "Ébullition"
+
+msgid "Simmer"
+msgstr "Mijotage"
+
+msgid "Ready"
+msgstr "Prêt"
+
+msgid "Energy used"
+msgstr "Énergie utilisée"
+
+#, python-format
+msgid "%(pct)s%% of the energy cap"
+msgstr "%(pct)s%% du plafond d’énergie"
+
+msgid "Heater power"
+msgstr "Puissance de chauffe"
+
+msgid "Pressure cooking on or off"
+msgstr "Cuisson sous pression activée ou désactivée"
+
+msgid "Pressure"
+msgstr "Pression"
+
+msgid "Sunlight right now"
+msgstr "Ensoleillement actuel"
+
+msgid "Reading sunlight…"
+msgstr "Lecture de l’ensoleillement…"
+
+msgid "Live chart"
+msgstr "Graphique en direct"
+
+msgid "Energy"
+msgstr "Énergie"
+
+msgid "Power"
+msgstr "Puissance"
+
+msgid "Lightweight mode: charts are off to save battery."
+msgstr ""
+"Mode léger : les graphiques sont désactivés pour économiser la batterie."
+
+msgid "Cooking controls"
+msgstr "Commandes de cuisson"
+
+msgid "Start cooking"
+msgstr "Démarrer la cuisson"
+
+msgid "Stop"
+msgstr "Arrêter"
+
+msgid "Reset the cooker"
+msgstr "Réinitialiser le cuiseur"
+
+msgid "Close"
+msgstr "Fermer"
+
+msgid "Cost at REG tariff"
+msgstr "Coût au tarif REG"
+
+msgid "RWF this cook"
+msgstr "RWF pour cette cuisson"
+
+msgid "Rate now"
+msgstr "Tarif actuel"
+
+msgid "This month"
+msgstr "Ce mois-ci"
+
+msgid "Loading tariff…"
+msgstr "Chargement du tarif…"
+
+msgid "Charcoal saved"
+msgstr "Charbon économisé"
+
+msgid "RWF saved so far"
+msgstr "RWF économisés jusqu’ici"
+
+msgid "Solar energy used"
+msgstr "Énergie solaire utilisée"
+
+msgid "kWh · worth"
+msgstr "kWh · valant"
+
+msgid "Charcoal it replaces"
+msgstr "Charbon remplacé"
+
+msgid "kg ·"
+msgstr "kg ·"
+
+msgid "Energy stored"
+msgstr "Énergie stockée"
+
+msgid "Usable above the reserve"
+msgstr "Utilisable au-dessus de la réserve"
+
+msgid "Battery voltage (V)"
+msgstr "Tension de la batterie (V)"
+
+msgid "e.g. 13.1"
+msgstr "ex. 13,1"
+
+msgid "Check charge"
+msgstr "Vérifier la charge"
+
+msgid "Clear"
+msgstr "Effacer"
+
+msgid "Optional: current (A)"
+msgstr "Facultatif : courant (A)"
+
+msgid "e.g. 8"
+msgstr "ex. 8"
+
+msgid "Current in amps"
+msgstr "Courant en ampères"
+
+msgid ""
+"Amps at the moment you measured: positive while the battery is discharging, "
+"negative while it is charging. Leave empty if it was resting."
+msgstr ""
+"Ampères au moment de la mesure : positifs quand la batterie se décharge, "
+"négatifs quand elle se charge. Laissez vide si elle était au repos."
+
+#, python-format
+msgid ""
+"LiFePO4 voltage is only accurate to about ±10%%. Measure after the battery "
+"has rested for about 30 minutes."
+msgstr ""
+"La tension d’une batterie LiFePO4 n’est précise qu’à environ ±10%%. Mesurez "
+"après environ 30 minutes de repos."
+
+msgid ""
+"Solar charging between readings is not counted. The estimate only goes down "
+"while the cooker runs. Enter a new voltage after the panels have charged the"
+" battery."
+msgstr ""
+"La recharge solaire entre deux mesures n’est pas comptée. L’estimation ne "
+"baisse que pendant que le cuiseur fonctionne. Saisissez une nouvelle tension"
+" après la recharge par les panneaux."
+
+msgid "Try a sun level:"
+msgstr "Essayez un niveau d’ensoleillement :"
+
+msgid "High"
+msgstr "Élevé"
+
+msgid "Medium"
+msgstr "Moyen"
+
+msgid "Low"
+msgstr "Faible"
+
+msgid "Auto"
+msgstr "Auto"
+
+msgid "Solar-cell sensor."
+msgstr "Capteur de cellule solaire."
+
+msgid ""
+"The sensor sends the raw voltage of a small solar cell; the server turns it "
+"into W/m² with a factor."
+msgstr ""
+"Le capteur envoie la tension brute d’une petite cellule solaire ; le serveur"
+" la convertit en W/m² avec un facteur."
+
+#, python-format
+msgid "Now: %(mv)s mV × %(factor)s W/m² per mV (%(cal)s)."
+msgstr "Actuellement : %(mv)s mV × %(factor)s W/m² par mV (%(cal)s)."
+
+msgid ""
+"To calibrate, in strong sun type the true W/m² from a reference (a "
+"pyranometer you can borrow, or a weather service) and press Calibrate:"
+msgstr ""
+"Pour étalonner, en plein soleil, saisissez le vrai W/m² d’une référence (un "
+"pyranomètre emprunté ou un service météo) puis appuyez sur Étalonner :"
+
+msgid "e.g. 850"
+msgstr "ex. 850"
+
+msgid "True sunlight in W/m2"
+msgstr "Ensoleillement réel en W/m2"
+
+msgid "Calibrate"
+msgstr "Étalonner"
+
+msgid "Use default"
+msgstr "Utiliser la valeur par défaut"
+
+#, python-format
+msgid ""
+"Connect the solar-cell sensor (Arduino / ESP32): send %(example)s "
+"(millivolts across the shunt) as a POST with the header %(header)s to"
+msgstr ""
+"Connectez le capteur de cellule solaire (Arduino / ESP32) : envoyez "
+"%(example)s (millivolts aux bornes du shunt) en POST avec l’en-tête "
+"%(header)s à"
+
+msgid "Device key (keep it secret)"
+msgstr "Clé de l’appareil (gardez-la secrète)"
+
+msgid "Copy address"
+msgstr "Copier l’adresse"
+
+msgid "Copy key"
+msgstr "Copier la clé"
+
+msgid "Target temperature"
+msgstr "Température cible"
+
+msgid "Simulation speed"
+msgstr "Vitesse de simulation"
+
+msgid ""
+"Power and target apply in Manual and Semi. Auto sets them for the food you "
+"chose."
+msgstr ""
+"La puissance et la cible s’appliquent en Manuel et Semi. Auto les règle "
+"selon l’aliment choisi."
+
+msgid "Tap to enlarge"
+msgstr "Touchez pour agrandir"
+
+msgid "QR code to open this cooker"
+msgstr "QR code pour ouvrir ce cuiseur"
+
+msgid "The QR image could not load. Try Open full size."
+msgstr "L’image du QR n’a pas pu se charger. Essayez « Ouvrir en grand »."
+
+msgid "Open full size"
+msgstr "Ouvrir en grand"
+
+msgid "Scan it with your phone camera. Every device controls the same cooker."
+msgstr ""
+"Scannez-le avec l’appareil photo de votre téléphone. Tous les appareils "
+"contrôlent le même cuiseur."
+
+msgid "Your food is ready"
+msgstr "Votre repas est prêt"
+
+msgid "Cook complete."
+msgstr "Cuisson terminée."
+
+msgid "Done"
+msgstr "Terminé"
+
+msgid "Sign in"
+msgstr "Se connecter"
+
+msgid "Sign in to your cookers"
+msgstr "Connectez-vous à vos cuiseurs"
+
+msgid "Username"
+msgstr "Nom d’utilisateur"
+
+msgid "New here?"
+msgstr "Nouveau ici ?"
+
+msgid "Create an account"
+msgstr "Créer un compte"
+
+msgid "Account created"
+msgstr "Compte créé"
+
+msgid ""
+"Your account was created, but an administrator has to approve it before you "
+"can sign in. Please come back later and sign in with the username and "
+"password you just chose."
+msgstr ""
+"Votre compte a été créé, mais un administrateur doit l’approuver avant que "
+"vous puissiez vous connecter. Revenez plus tard et connectez-vous avec le "
+"nom d’utilisateur et le mot de passe que vous venez de choisir."
+
+msgid "Back to sign in"
+msgstr "Retour à la connexion"
+
+msgid "Create account"
+msgstr "Créer le compte"
+
+msgid "Create your account"
+msgstr "Créez votre compte"
+
+msgid "Already have one?"
+msgstr "Déjà un compte ?"
+
+msgid "Kitchen cooker"
+msgstr "Cuiseur de cuisine"
+
+#, python-format
+msgid "%(user)s was approved and can now sign in."
+msgstr "%(user)s a été approuvé et peut maintenant se connecter."
+
+#, python-format
+msgid "%(user)s was rejected and removed."
+msgstr "%(user)s a été rejeté et supprimé."
+
+#, python-format
+msgid "You can have up to %(n)d cookers."
+msgstr "Vous pouvez avoir jusqu’à %(n)d cuiseurs."
+
+msgid "My cooker"
+msgstr "Mon cuiseur"
+
+msgid "Smart cooker simulator dashboard"
+msgstr "Tableau de bord du simulateur de cuiseur intelligent"
+
+#, python-format
+msgid "You cannot change %(user)s."
+msgstr "Vous ne pouvez pas modifier %(user)s."
+
+#, python-format
+msgid "%(user)s can now sign in."
+msgstr "%(user)s peut maintenant se connecter."
+
+#, python-format
+msgid "%(user)s was disabled."
+msgstr "%(user)s a été désactivé."
+
+#, python-format
+msgid "%(user)s and their cookers were deleted."
+msgstr "%(user)s et ses cuiseurs ont été supprimés."
+
+msgid "Superuser rights are managed in Django admin."
+msgstr "Les droits de superutilisateur se gèrent dans l’admin Django."
+
+#, python-format
+msgid "%(user)s is now an admin."
+msgstr "%(user)s est maintenant administrateur."
+
+#, python-format
+msgid "%(user)s is no longer an admin."
+msgstr "%(user)s n’est plus administrateur."
+
+#, python-format
+msgid "Password updated for %(user)s."
+msgstr "Mot de passe mis à jour pour %(user)s."
+
+#, python-format
+msgid "%(name)s was reset."
+msgstr "%(name)s a été réinitialisé."
+
+#, python-format
+msgid "%(name)s was deleted."
+msgstr "%(name)s a été supprimé."

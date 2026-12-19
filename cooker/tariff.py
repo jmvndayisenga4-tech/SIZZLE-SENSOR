@@ -24,6 +24,7 @@ from django.db import transaction
 from django.db.models import Sum
 from django.utils import timezone
 
+from . import i18n
 from .models import CookSession
 
 
@@ -218,7 +219,8 @@ def live_summary(cooker, sim):
         "rate": round(rate * _vat_factor(), 2), "block": idx, "block_label": block_label(idx),
         "block_left": left,
         "month_kwh": round(total_kwh, 4), "month_cost": month_cost,
-        "month_name": month_window()[0].strftime("%B %Y"),
+        "month_name": month_window()[0].strftime("%B %Y"), "month_name_text": i18n.month_label(month_window()[0]),
+        "block_label_text": i18n.block_label_text(block_label(idx)),
         "recent": [{k: v for k, v in s.items() if not k.startswith("_")} for s in recent],
     })
     return out
@@ -232,7 +234,9 @@ def owner_month(owner):
     out = _info()
     out.update({"month_kwh": round(used, 3), "month_cost": cost, "rate": round(rate * _vat_factor(), 2),
                 "block": idx, "block_label": block_label(idx), "block_left": left,
-                "month_name": month_window()[0].strftime("%B %Y")})
+                "month_name": month_window()[0].strftime("%B %Y"), "month_name_text": i18n.month_label(month_window()[0]),
+                "block_label_text": i18n.block_label_text(block_label(idx)),
+                "tariff_label_text": i18n.tariff_label_text(settings.REG_TARIFF_LABEL)})
     return out
 
 

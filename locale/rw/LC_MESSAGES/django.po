@@ -1,0 +1,1474 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-19 19:04+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: rw\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid ""
+"Your account is waiting for admin approval (or has been disabled). Please "
+"try again later."
+msgstr ""
+"Konti yawe itegereje ko umuyobozi ayemeza (cyangwa yarahagaritswe). Ongera "
+"ugerageze nyuma."
+
+msgid "IDLE"
+msgstr "BIRATUYE"
+
+msgid "PREHEAT"
+msgstr "GUSHYUSHYA"
+
+msgid "BOIL"
+msgstr "KUBIRA"
+
+msgid "SIMMER"
+msgstr "KUBIRA GAKE"
+
+msgid "READY"
+msgstr "BYASHYE"
+
+msgid "AUTO"
+msgstr "BYIKORESHA"
+
+msgid "MANUAL"
+msgstr "KU GIHE"
+
+msgid "SEMI"
+msgstr "BIVANZE"
+
+msgid "Beans"
+msgstr "Ibishyimbo"
+
+msgid "Maize"
+msgstr "Ibigori"
+
+msgid "Cassava"
+msgstr "Imyumbati"
+
+msgid "Rice"
+msgstr "Umuceri"
+
+msgid "Potato"
+msgstr "Ibirayi"
+
+msgid "beans"
+msgstr "ibishyimbo"
+
+msgid "maize"
+msgstr "ibigori"
+
+msgid "cassava"
+msgstr "imyumbati"
+
+msgid "rice"
+msgstr "umuceri"
+
+msgid "potato"
+msgstr "ibirayi"
+
+msgid "Pressure cooker"
+msgstr "Isafuriya ifunga umwuka"
+
+msgid "Open pot"
+msgstr "Isafuriya ifunguye"
+
+msgid "cook complete"
+msgstr "guteka byarangiye"
+
+msgid "energy cap reached"
+msgstr "umubare ntarengwa w’ingufu warageze"
+
+msgid "shutdown requested"
+msgstr "guhagarara byasabwe"
+
+msgid "stopped"
+msgstr "byahagaritswe"
+
+msgid "reset"
+msgstr "byasubijwe uko byari bimeze"
+
+msgctxt "solar level"
+msgid "HIGH"
+msgstr "NYINSHI"
+
+msgctxt "solar level"
+msgid "MEDIUM"
+msgstr "BIRINGANYE"
+
+msgctxt "solar level"
+msgid "LOW"
+msgstr "NKE"
+
+msgctxt "solar level"
+msgid "NO SENSOR"
+msgstr "NTA KIPIMO"
+
+msgid "solar cell (live)"
+msgstr "akagari k’izuba (ako kanya)"
+
+msgid "test value"
+msgstr "agaciro k’igerageza"
+
+msgid "simulated sun"
+msgstr "izuba ryigana"
+
+msgid "no sensor"
+msgstr "nta kipimo"
+
+msgid ""
+"No sunlight reading: the solar-cell sensor is not connected or has stopped "
+"sending. Cooking is not blocked. Connect the sensor, or press a test button "
+"to try a sun level."
+msgstr ""
+"Nta gipimo cy’izuba gihari: igipimo cy’akagari k’izuba nticyashyizwemo "
+"cyangwa cyahagaritse kohereza. Guteka ntibibujijwe. Shyiramo igipimo, "
+"cyangwa ukande buto y’igerageza kugira ngo ugerageze urwego rw’izuba."
+
+msgid ""
+"Solar intensity is high please cook because the power [radiation] is high to"
+" cook."
+msgstr "Ingufu z’izuba ni nyinshi: teka kuko imirasire ihagije yo guteka."
+
+msgid ""
+"Solar intensity is low - do not cook hard food (beans, maize, cassava) "
+"because power radiation is too low."
+msgstr ""
+"Ingufu z’izuba ni nke: ntuteke ibiryo bikomeye (ibishyimbo, ibigori, "
+"imyumbati) kuko imirasire ari nke cyane."
+
+#, python-format
+msgid "%(food)s is a soft food and may still cook, but slowly."
+msgstr "%(food)s ni ikiryo cyoroshye kandi gishobora gushya, ariko buhoro."
+
+msgid ""
+"Solar intensity is moderate - soft food (rice, potato) is fine; hard food "
+"(beans, maize, cassava) will be slow, so wait for stronger sun if you can."
+msgstr ""
+"Ingufu z’izuba ni ziringaniye: ibiryo byoroshye (umuceri, ibirayi) nta "
+"kibazo; ibiryo bikomeye (ibishyimbo, ibigori, imyumbati) bizatinda, tegereza"
+" izuba ryinshi niba bishoboka."
+
+msgctxt "battery status"
+msgid "FULL"
+msgstr "YUZUYE"
+
+msgctxt "battery status"
+msgid "GOOD"
+msgstr "NZIZA"
+
+msgctxt "battery status"
+msgid "LOW"
+msgstr "NKE"
+
+msgctxt "battery status"
+msgid "CRITICAL"
+msgstr "BIRI HASI CYANE"
+
+msgid "The battery has enough charge for this cook."
+msgstr "Batiri ifite umuriro uhagije w’iri teka."
+
+#, python-format
+msgid ""
+"The battery covers about %(pct)s%% of this cook. The solar panels must "
+"supply the rest."
+msgstr ""
+"Batiri ihaza hafi %(pct)s%% by’iri teka. Imbaho z’izuba zigomba gutanga "
+"ibisigaye."
+
+msgid "Not enough charge: charge the battery first."
+msgstr "Umuriro ntihagije: banza usubiremo umuriro muri batiri."
+
+msgid "January"
+msgstr "Mutarama"
+
+msgid "February"
+msgstr "Gashyantare"
+
+msgid "March"
+msgstr "Werurwe"
+
+msgid "April"
+msgstr "Mata"
+
+msgid "May"
+msgstr "Gicurasi"
+
+msgid "June"
+msgstr "Kamena"
+
+msgid "July"
+msgstr "Nyakanga"
+
+msgid "August"
+msgstr "Kanama"
+
+msgid "September"
+msgstr "Nzeri"
+
+msgid "October"
+msgstr "Ukwakira"
+
+msgid "November"
+msgstr "Ugushyingo"
+
+msgid "December"
+msgstr "Ukuboza"
+
+#, python-format
+msgid "%(month)s %(year)s"
+msgstr "%(month)s %(year)s"
+
+msgid "REG residential tariff (Oct 2025)"
+msgstr "Igiciro cya REG ku ngo (Ukwakira 2025)"
+
+#, python-format
+msgid "above %(lo)s kWh"
+msgstr "hejuru ya %(lo)s kWh"
+
+#, python-format
+msgid "%(lo)s-%(hi)s kWh"
+msgstr "%(lo)s-%(hi)s kWh"
+
+msgid "started"
+msgstr "byatangiye"
+
+msgid "already cooking"
+msgstr "biratetse"
+
+#, python-format
+msgid "mode=%(mode)s"
+msgstr "uburyo=%(mode)s"
+
+#, python-format
+msgid "food=%(food)s"
+msgstr "ikiryo=%(food)s"
+
+#, python-format
+msgid "amount=%(kg)s kg"
+msgstr "ingano=%(kg)s kg"
+
+#, python-format
+msgid "power=%(n)s"
+msgstr "ingufu=%(n)s"
+
+msgid "pressure=True"
+msgstr "umuvuduko=yego"
+
+msgid "pressure=False"
+msgstr "umuvuduko=oya"
+
+#, python-format
+msgid "target=%(n)s"
+msgstr "intego=%(n)s"
+
+#, python-format
+msgid "speed=%(n)s"
+msgstr "umuvuduko w’igerageza=%(n)s"
+
+msgid "solar=auto"
+msgstr "izuba=auto"
+
+#, python-format
+msgid "solar=%(w)s (test)"
+msgstr "izuba=%(w)s (igerageza)"
+
+#, python-format
+msgid "solar=%(w)s"
+msgstr "izuba=%(w)s"
+
+msgid "stop the cook before changing the amount"
+msgstr "hagarika guteka mbere yo guhindura ingano"
+
+#, python-format
+msgid "solar factor reset to the default (%(f)s W/m2 per mV)"
+msgstr "ikigereranyo cy’izuba cyasubijwe ku busanzwe (%(f)s W/m2 kuri mV)"
+
+#, python-format
+msgid "calibrated: %(f)s W/m2 per mV (%(mv)s mV = %(w)s W/m2)"
+msgstr "byapimwe: %(f)s W/m2 kuri mV (%(mv)s mV = %(w)s W/m2)"
+
+msgid ""
+"no live solar-cell reading - connect the sensor first, then calibrate in "
+"daylight"
+msgstr ""
+"nta gipimo cy’izuba kiri kuboneka: banza ushyiremo igipimo, hanyuma upime ku"
+" manywa"
+
+#, python-format
+msgid ""
+"the cell gives only %(mv)s mV - wait for stronger sun (at least %(min)s mV) "
+"to calibrate"
+msgstr ""
+"akagari gatanga %(mv)s mV gusa: tegereza izuba ryinshi (nibura %(min)s mV) "
+"kugira ngo upime"
+
+#, python-format
+msgid "battery=%(soc)s%% from %(v)s V"
+msgstr "batiri=%(soc)s%% bivuye kuri %(v)s V"
+
+msgid "battery cleared"
+msgstr "batiri yakuweho"
+
+#, python-format
+msgid "mode must be one of %(modes)s"
+msgstr "uburyo bugomba kuba bumwe muri: %(modes)s"
+
+#, python-format
+msgid "food must be one of %(foods)s"
+msgstr "ikiryo kigomba kuba kimwe muri: %(foods)s"
+
+msgid "amount must be a number of kg"
+msgstr "ingano igomba kuba umubare wa kg"
+
+#, python-format
+msgid "enter an amount between %(lo)s and %(hi)s kg"
+msgstr "andika ingano iri hagati ya %(lo)s na %(hi)s kg"
+
+msgid "power must be a number 0-100"
+msgstr "ingufu zigomba kuba umubare kuva kuri 0 kugeza kuri 100"
+
+msgid "target must be a number"
+msgstr "intego igomba kuba umubare"
+
+msgid "speed must be a number"
+msgstr "umuvuduko ugomba kuba umubare"
+
+msgid "solar must be a number (W/m2) or 'auto'"
+msgstr "izuba rigomba kuba umubare (W/m2) cyangwa 'auto'"
+
+#, python-format
+msgid "solar must be between 0 and %(max)s W/m2"
+msgstr "izuba rigomba kuba hagati ya 0 na %(max)s W/m2"
+
+msgid "solar must be a number (W/m2)"
+msgstr "izuba rigomba kuba umubare (W/m2)"
+
+msgid "send \"mv\" (millivolts from the solar cell) or \"solar\" (W/m2)"
+msgstr "ohereza 'mv' (milivolo z’akagari k’izuba) cyangwa 'solar' (W/m2)"
+
+msgid "mv must be a number (millivolts across the shunt)"
+msgstr "'mv' igomba kuba umubare (milivolo ku nsinga ya shunt)"
+
+#, python-format
+msgid "mv must be between 0 and %(max)s (check the solar-cell wiring)"
+msgstr ""
+"'mv' igomba kuba hagati ya 0 na %(max)s (genzura insinga z’akagari k’izuba)"
+
+msgid "enter the true sunlight in W/m2 (a number), or 'default'"
+msgstr "andika izuba nyakuri muri W/m2 (umubare), cyangwa 'default'"
+
+#, python-format
+msgid "reference must be between 0 and %(max)s W/m2"
+msgstr "icyo gereranya kigomba kuba hagati ya 0 na %(max)s W/m2"
+
+#, python-format
+msgid ""
+"that gives %(f)s W/m2 per mV, outside %(lo)s-%(hi)s: check the reference "
+"value, the shunt resistor and the wiring"
+msgstr ""
+"ibyo bitanga %(f)s W/m2 kuri mV, bitari hagati ya %(lo)s-%(hi)s: genzura "
+"igipimo wagereranyijeho, shunt n’insinga"
+
+#, python-format
+msgid "unknown command: %(cmd)s"
+msgstr "itegeko ritazwi: %(cmd)s"
+
+msgid "battery voltage must be a number (volts)"
+msgstr "voltage ya batiri igomba kuba umubare (volt)"
+
+#, python-format
+msgid "battery voltage must be between %(lo)s and %(hi)s V"
+msgstr "voltage ya batiri igomba kuba hagati ya %(lo)s na %(hi)s V"
+
+msgid "battery current must be a number (amps)"
+msgstr "umuriro unyura muri batiri ugomba kuba umubare (ampere)"
+
+#, python-format
+msgid "battery current must be between -%(max)s and %(max2)s A"
+msgstr ""
+"umuriro unyura muri batiri ugomba kuba hagati ya -%(max)s na %(max2)s A"
+
+msgid "login required"
+msgstr "ugomba kwinjira"
+
+msgid "server busy, retrying"
+msgstr "seriveri irahuze, turongera tugerageze"
+
+msgid "cooker not found"
+msgstr "icyo gikoresho cyo guteka ntikiboneka"
+
+msgid "body must be a JSON object"
+msgstr "ibyoherejwe bigomba kuba JSON object"
+
+msgid "missing 'command'"
+msgstr "'command' ntihari"
+
+msgid "missing device key"
+msgstr "urufunguzo rw’igikoresho ntiruhari"
+
+msgid "wrong cooker or device key"
+msgstr "igikoresho cyangwa urufunguzo si byo"
+
+#, python-format
+msgid "internal error: %(e)s"
+msgstr "ikosa ry’imbere: %(e)s"
+
+msgid "qrcode not installed"
+msgstr "qrcode ntiyashyizwemo"
+
+#, python-format
+msgid "qr failed: %(e)s"
+msgstr "QR ntiyakozwe: %(e)s"
+
+msgid "The server took too long, please try again"
+msgstr "Seriveri yatinze cyane, ongera ugerageze"
+
+msgid "Cooking is done"
+msgstr "Guteka byarangiye"
+
+msgid "Copied"
+msgstr "Byakopowe"
+
+msgid "Type the true sunlight in W/m² first"
+msgstr "Banza wandike izuba nyakuri muri W/m²"
+
+msgid "Enter an amount from 0.05 to 100 kg"
+msgstr "Andika ingano kuva kuri 0,05 kugeza kuri 100 kg"
+
+msgid "request failed"
+msgstr "ubusabe ntibwakunze"
+
+msgid "live"
+msgstr "ako kanya"
+
+msgid "offline"
+msgstr "nta murongo"
+
+msgid "Sets everything for you"
+msgstr "Bitunganya byose ubwabyo"
+
+msgid "You set power and heat"
+msgstr "Wihitiramo ingufu n’ubushyuhe"
+
+msgid "A bit of both"
+msgstr "Gato muri byombi"
+
+msgid "on"
+msgstr "bifunguye"
+
+msgid "off"
+msgstr "bifunze"
+
+msgid "5–6 people"
+msgstr "abantu 5–6"
+
+#, python-format
+msgid "%(cur)s so far this cook"
+msgstr "%(cur)s kugeza ubu muri iri teka"
+
+#, python-format
+msgid "%(cur)s last cook"
+msgstr "%(cur)s ku iteka riheruka"
+
+#, python-format
+msgid "Block %(n)s (%(label)s)"
+msgstr "Icyiciro %(n)s (%(label)s)"
+
+#, python-format
+msgid "%(kwh)s kWh left at this rate"
+msgstr "%(kwh)s kWh asigaye kuri iki giciro"
+
+#, python-format
+msgid "incl. %(vat)s%% VAT"
+msgstr "harimo TVA ya %(vat)s%%"
+
+msgid "excl. VAT"
+msgstr "nta TVA irimo"
+
+msgid "No finished cooks yet."
+msgstr "Nta teka rirarangira."
+
+msgid "Cook"
+msgstr "Guteka"
+
+#, python-format
+msgid "%(cost)s %(cur)s/kg"
+msgstr "%(cost)s %(cur)s/kg"
+
+#, python-format
+msgid "This cook: %(kg)s kg, %(kwh)s kWh = %(cost)s %(cur)s"
+msgstr "Iri teka: %(kg)s kg, %(kwh)s kWh = %(cost)s %(cur)s"
+
+#, python-format
+msgid "This cook: %(kwh)s kWh = %(cost)s %(cur)s"
+msgstr "Iri teka: %(kwh)s kWh = %(cost)s %(cur)s"
+
+#, python-format
+msgid ""
+"%(food)s, %(kg)s kg: needs about %(need)s kWh, more than the %(cap)s kWh "
+"cap. The cooker would stop at the cap (about %(pct)s%% cooked, up to "
+"%(cost)s %(cur)s). Cook it in %(batches)s batches of up to %(max)s kg "
+"instead."
+msgstr ""
+"%(food)s, %(kg)s kg: bikenera hafi %(need)s kWh, birenze umubare ntarengwa "
+"wa %(cap)s kWh. Igikoresho cyahagarara kuri uwo mubare (hafi %(pct)s%% "
+"byashye, kugeza kuri %(cost)s %(cur)s). Ahubwo bitekere mu byiciro "
+"%(batches)s bya %(max)s kg ku kiciro."
+
+#, python-format
+msgid ""
+"%(food)s, %(kg)s kg: about %(need)s kWh, %(cost)s %(cur)s (%(perkg)s "
+"%(cur)s/kg), %(min)s min, add %(water)s L water."
+msgstr ""
+"%(food)s, %(kg)s kg: hafi %(need)s kWh, %(cost)s %(cur)s (%(perkg)s "
+"%(cur)s/kg), iminota %(min)s, shyiramo litiro %(water)s z’amazi."
+
+#, python-format
+msgid ""
+"%(food)s, %(kg)s kg: about %(need)s kWh, %(cost)s %(cur)s, %(min)s min, add "
+"%(water)s L water."
+msgstr ""
+"%(food)s, %(kg)s kg: hafi %(need)s kWh, %(cost)s %(cur)s, iminota %(min)s, "
+"shyiramo litiro %(water)s z’amazi."
+
+msgid "calibrated for this cell"
+msgstr "byapimiwe kuri aka kagari"
+
+msgid "default factor"
+msgstr "ikigereranyo gisanzwe"
+
+#, python-format
+msgid "%(cur)s charcoal saved so far"
+msgstr "%(cur)s y’amakara yazigamwe kugeza ubu"
+
+#, python-format
+msgid "next report after %(more)s more"
+msgstr "raporo ikurikira nyuma ya %(more)s zindi"
+
+#, python-format
+msgid "Report #%(n)s · trials %(a)s–%(b)s"
+msgstr "Raporo nº %(n)s · ibigeragezo %(a)s–%(b)s"
+
+#, python-format
+msgid ""
+"Solar energy used: %(kwh)s kWh (worth %(cost)s %(cur)s at the REG tariff)"
+msgstr ""
+"Ingufu z’izuba zakoreshejwe: %(kwh)s kWh (zingana na %(cost)s %(cur)s ku "
+"giciro cya REG)"
+
+#, python-format
+msgid "Charcoal it replaces: %(kg)s kg (%(cost)s %(cur)s)"
+msgstr "Amakara asimbuwe: %(kg)s kg (%(cost)s %(cur)s)"
+
+#, python-format
+msgid "Charcoal cost saved: %(saved)s %(cur)s"
+msgstr "Amafaranga y’amakara yazigamwe: %(saved)s %(cur)s"
+
+#, python-format
+msgid ""
+"%(per)s-trial report ready: charcoal saved %(saved)s %(cur)s over the last "
+"%(per)s cooks."
+msgstr ""
+"Raporo y’ibigeragezo %(per)s yiteguye: amakara yazigamwe angana na %(saved)s"
+" %(cur)s mu ziheruka %(per)s."
+
+msgid "No reading yet. Measure the battery voltage and type it below."
+msgstr "Nta gipimo kirabaho. Pima voltage ya batiri ujye uyandika hasi."
+
+#, python-format
+msgid "Last reading: %(v)s V at %(time)s"
+msgstr "Igipimo giheruka: %(v)s V saa %(time)s"
+
+#, python-format
+msgid "Last reading: %(v)s V, %(a)s A at %(time)s"
+msgstr "Igipimo giheruka: %(v)s V, %(a)s A saa %(time)s"
+
+msgid "Needed for this cook"
+msgstr "Bikenewe kuri iri teka"
+
+msgid "Still needed for this cook"
+msgstr "Biracyakenewe kuri iri teka"
+
+#, python-format
+msgid "Reserve %(pct)s%%"
+msgstr "Ibikwa %(pct)s%%"
+
+msgid "Type the battery voltage first (for example 13.1)"
+msgstr "Banza wandike voltage ya batiri (urugero 13,1)"
+
+msgid "Enter the voltage as a number of volts"
+msgstr "Andika voltage muri volt"
+
+msgid "Enter the current as a number of amps"
+msgstr "Andika umuriro muri ampere"
+
+#, python-format
+msgid "of %(cap)s kWh"
+msgstr "muri %(cap)s kWh"
+
+#, python-format
+msgid "above the %(pct)s%% reserve"
+msgstr "hejuru y’ibikwa bya %(pct)s%%"
+
+#, python-format
+msgid "%(n)s trial done"
+msgid_plural "%(n)s trials done"
+msgstr[0] "Igeragezo %(n)s ryarangiye"
+msgstr[1] "Ibigeragezo %(n)s byarangiye"
+
+#, python-format
+msgid "Finish %(n)s cook to get the first charcoal-savings report."
+msgid_plural "Finish %(n)s cooks to get the first charcoal-savings report."
+msgstr[0] ""
+"Rangiza iteka %(n)s kugira ngo ubone raporo ya mbere y’amakara yazigamwe."
+msgstr[1] ""
+"Rangiza amateka %(n)s kugira ngo ubone raporo ya mbere y’amakara yazigamwe."
+
+#, python-format
+msgid "%(n)s full cook left"
+msgid_plural "%(n)s full cooks left"
+msgstr[0] "Iteka %(n)s ryuzuye risigaye"
+msgstr[1] "Amateka %(n)s yuzuye asigaye"
+
+#, python-format
+msgid ""
+"Please enter a correct %(username)s and password. Note that both fields may "
+"be case-sensitive."
+msgstr ""
+"Andika %(username)s na ijambobanga neza. Ibuka ko inyuguti nkuru n’into "
+"zitandukanywa."
+
+msgid "This account is inactive."
+msgstr "Iyi konti ntikora."
+
+msgid "username"
+msgstr "izina ry’ukoresha"
+
+msgid "password"
+msgstr "ijambobanga"
+
+msgid "Password"
+msgstr "Ijambobanga"
+
+msgid "Password confirmation"
+msgstr "Subiramo ijambobanga"
+
+msgid "Enter the same password as before, for verification."
+msgstr "Andika ijambobanga rimwe nka mbere, kugira ngo rigenzurwe."
+
+msgid "The two password fields didn’t match."
+msgstr "Amagambobanga yombi ntabwo asa."
+
+msgid "A user with that username already exists."
+msgstr "Hari umukoresha ufite iryo zina."
+
+msgid "Required. 150 characters or fewer. Letters, digits and @/./+/-/_ only."
+msgstr ""
+"Ngombwa. Inyuguti 150 cyangwa nke. Inyuguti, imibare na @/./+/-/_ gusa."
+
+msgid ""
+"Enter a valid username. This value may contain only unaccented lowercase a-z"
+" and uppercase A-Z letters, numbers, and @/./+/-/_ characters."
+msgstr ""
+"Andika izina ry’ukoresha ryemewe. Rishobora kugira inyuguti zo muri a-z na "
+"A-Z zidafite utwenyuzo, imibare, na @/./+/-/_ gusa."
+
+msgid ""
+"Enter a valid username. This value may contain only letters, numbers, and "
+"@/./+/-/_ characters."
+msgstr ""
+"Andika izina ry’ukoresha ryemewe. Rishobora kugira inyuguti, imibare, na "
+"@/./+/-/_ gusa."
+
+msgid "This field is required."
+msgstr "Iki gice ni ngombwa."
+
+msgid "Enter a valid email address."
+msgstr "Andika aderesi y’imeri yemewe."
+
+msgid "Your password can’t be too similar to your other personal information."
+msgstr "Ijambobanga ryawe ntirigomba gusa cyane n’andi makuru yawe bwite."
+
+#, python-format
+msgid "The password is too similar to the %(verbose_name)s."
+msgstr "Ijambobanga risa cyane na %(verbose_name)s."
+
+msgid "Your password can’t be a commonly used password."
+msgstr "Ijambobanga ryawe ntirigomba kuba rimwe mu yakoreshejwe cyane."
+
+msgid "This password is too common."
+msgstr "Iri jambobanga rirasanzwe cyane."
+
+msgid "Your password can’t be entirely numeric."
+msgstr "Ijambobanga ryawe ntirigomba kuba imibare gusa."
+
+msgid "This password is entirely numeric."
+msgstr "Iri jambobanga ni imibare gusa."
+
+#, python-format
+msgid "Your password must contain at least %(min_length)d character."
+msgid_plural "Your password must contain at least %(min_length)d characters."
+msgstr[0] "Ijambobanga ryawe rigomba kugira nibura inyuguti %(min_length)d."
+msgstr[1] "Ijambobanga ryawe rigomba kugira nibura inyuguti %(min_length)d."
+
+#, python-format
+msgid ""
+"This password is too short. It must contain at least %(min_length)d "
+"character."
+msgid_plural ""
+"This password is too short. It must contain at least %(min_length)d "
+"characters."
+msgstr[0] ""
+"Iri jambobanga ni rigufi cyane. Rigomba kugira nibura inyuguti "
+"%(min_length)d."
+msgstr[1] ""
+"Iri jambobanga ni rigufi cyane. Rigomba kugira nibura inyuguti "
+"%(min_length)d."
+
+#, python-format
+msgid "This password is too short. It must contain at least %d character."
+msgid_plural ""
+"This password is too short. It must contain at least %d characters."
+msgstr[0] "Iri jambobanga ni rigufi cyane. Rigomba kugira nibura inyuguti %d."
+msgstr[1] "Iri jambobanga ni rigufi cyane. Rigomba kugira nibura inyuguti %d."
+
+#, python-format
+msgid "%(num)d year"
+msgid_plural "%(num)d years"
+msgstr[0] "%(num)d umwaka"
+msgstr[1] "%(num)d imyaka"
+
+#, python-format
+msgid "%(num)d month"
+msgid_plural "%(num)d months"
+msgstr[0] "%(num)d ukwezi"
+msgstr[1] "%(num)d amezi"
+
+#, python-format
+msgid "%(num)d week"
+msgid_plural "%(num)d weeks"
+msgstr[0] "%(num)d icyumweru"
+msgstr[1] "%(num)d ibyumweru"
+
+#, python-format
+msgid "%(num)d day"
+msgid_plural "%(num)d days"
+msgstr[0] "%(num)d umunsi"
+msgstr[1] "%(num)d iminsi"
+
+#, python-format
+msgid "%(num)d hour"
+msgid_plural "%(num)d hours"
+msgstr[0] "%(num)d isaha"
+msgstr[1] "%(num)d amasaha"
+
+#, python-format
+msgid "%(num)d minute"
+msgid_plural "%(num)d minutes"
+msgstr[0] "%(num)d umunota"
+msgstr[1] "%(num)d iminota"
+
+msgid ", "
+msgstr ", "
+
+msgid "jan"
+msgstr "mut"
+
+msgid "feb"
+msgstr "gas"
+
+msgid "mar"
+msgstr "wer"
+
+msgid "apr"
+msgstr "mat"
+
+msgid "may"
+msgstr "gic"
+
+msgid "jun"
+msgstr "kam"
+
+msgid "jul"
+msgstr "nya"
+
+msgid "aug"
+msgstr "kan"
+
+msgid "sep"
+msgstr "nze"
+
+msgid "oct"
+msgstr "ukw"
+
+msgid "nov"
+msgstr "ugu"
+
+msgid "dec"
+msgstr "uku"
+
+msgid "Language"
+msgstr "Ururimi"
+
+msgid "Admin"
+msgstr "Umuyobozi"
+
+msgid "Admin <span>dashboard</span>"
+msgstr "Imbonerahamwe <span>y’umuyobozi</span>"
+
+#, python-format
+msgid "Signed in as %(name)s"
+msgstr "Winjiye nka %(name)s"
+
+msgid "My cookers"
+msgstr "Ibikoresho byanjye"
+
+msgid "Users"
+msgstr "Abakoresha"
+
+msgid "Active"
+msgstr "Bakora"
+
+msgid "Waiting approval"
+msgstr "Bategereje kwemezwa"
+
+msgid "Admins"
+msgstr "Abayobozi"
+
+msgid "Cookers"
+msgstr "Ibikoresho"
+
+#, python-format
+msgid "kWh this month · %(counter)s cook"
+msgid_plural "kWh this month · %(counter)s cooks"
+msgstr[0] "kWh muri uku kwezi · iteka %(counter)s"
+msgstr[1] "kWh muri uku kwezi · amateka %(counter)s"
+
+msgid "RWF at REG tariff"
+msgstr "RWF ku giciro cya REG"
+
+msgid "All cookers"
+msgstr "Ibikoresho byose"
+
+msgid "Django admin"
+msgstr "Django admin"
+
+msgid "Search username or email"
+msgstr "Shakisha izina ry’ukoresha cyangwa imeri"
+
+msgid "Search cooker or owner"
+msgstr "Shakisha igikoresho cyangwa nyiracyo"
+
+msgid "All users"
+msgstr "Abakoresha bose"
+
+msgid "Disabled"
+msgstr "Bahagaritswe"
+
+msgid "Search"
+msgstr "Shakisha"
+
+msgid "Waiting"
+msgstr "Bategereje"
+
+msgid "Superuser"
+msgstr "Umuyobozi mukuru"
+
+#, python-format
+msgid "joined %(ago)s ago"
+msgstr "yiyandikishije hashize %(ago)s"
+
+#, python-format
+msgid "%(counter)s cooker"
+msgid_plural "%(counter)s cookers"
+msgstr[0] "igikoresho %(counter)s"
+msgstr[1] "ibikoresho %(counter)s"
+
+#, python-format
+msgid "Delete %(name)s and all their cookers?"
+msgstr "Gusiba %(name)s n’ibikoresho bye byose?"
+
+msgid "Approve"
+msgstr "Emeza"
+
+msgid "Enable"
+msgstr "Fungura"
+
+msgid "Disable"
+msgstr "Hagarika"
+
+msgid "New password"
+msgstr "Ijambobanga rishya"
+
+msgid "Set"
+msgstr "Shyiraho"
+
+msgid "Remove admin rights"
+msgstr "Kuraho ububasha bw’umuyobozi"
+
+msgid "Make admin"
+msgstr "Mugire umuyobozi"
+
+msgid "You"
+msgstr "Wowe"
+
+msgid "Protected"
+msgstr "Arinzwe"
+
+msgid "No users match."
+msgstr "Nta mukoresha uhuye n’ibyashakishijwe."
+
+msgid "Reset this cooker to its starting state?"
+msgstr "Gusubiza iki gikoresho uko cyari kimeze mu ntangiriro?"
+
+msgid "Delete this cooker?"
+msgstr "Gusiba iki gikoresho?"
+
+#, python-format
+msgid "created %(day)s · last active %(ago)s ago"
+msgstr "cyaremwe %(day)s · cyakoreshejwe bwa nyuma hashize %(ago)s"
+
+msgid "Reset"
+msgstr "Subiza uko cyari kimeze"
+
+msgid "No cookers match."
+msgstr "Nta gikoresho gihuye n’ibyashakishijwe."
+
+msgid "Prev"
+msgstr "Ibibanza"
+
+#, python-format
+msgid "Page %(number)s of %(total)s"
+msgstr "Urupapuro %(number)s kuri %(total)s"
+
+msgid "Next"
+msgstr "Ibikurikira"
+
+msgid "Sign out"
+msgstr "Sohoka"
+
+msgid "Waiting for approval"
+msgstr "Bategereje kwemezwa"
+
+msgid "Admin dashboard"
+msgstr "Imbonerahamwe y’umuyobozi"
+
+msgid "Reject and delete this account?"
+msgstr "Guhakana no gusiba iyi konti?"
+
+#, python-format
+msgid "Signed up %(ago)s ago"
+msgstr "Yiyandikishije hashize %(ago)s"
+
+msgid "No accounts are waiting right now."
+msgstr "Nta konti itegereje ubu."
+
+#, python-format
+msgid "Electricity cost, %(month_name)s"
+msgstr "Igiciro cy’amashanyarazi, %(month_name)s"
+
+msgid "cost this month"
+msgstr "igiciro cy’uku kwezi"
+
+msgid "energy used by all your cookers"
+msgstr "ingufu zakoreshejwe n’ibikoresho byawe byose"
+
+#, python-format
+msgid "now, block %(block)s (%(label)s)"
+msgstr "ubu, icyiciro %(block)s (%(label)s)"
+
+#, python-format
+msgid "%(kwh)s kWh left"
+msgstr "%(kwh)s kWh asigaye"
+
+#, python-format
+msgid "Includes %(vat)s%% VAT."
+msgstr "Harimo TVA ya %(vat)s%%."
+
+msgid "Excludes VAT."
+msgstr "Nta TVA irimo."
+
+msgid "Blocks restart each month."
+msgstr "Ibyiciro bitangira bundi bushya buri kwezi."
+
+msgid "Delete this cooker and its progress?"
+msgstr "Gusiba iki gikoresho n’ibyo cyakoze?"
+
+#, python-format
+msgid "%(pct)s%% of energy cap"
+msgstr "%(pct)s%% by’umubare ntarengwa w’ingufu"
+
+msgid "Battery charge"
+msgstr "Umuriro wa batiri"
+
+msgid "Open"
+msgstr "Fungura"
+
+msgid "Rename"
+msgstr "Hindura izina"
+
+msgid "Save"
+msgstr "Bika"
+
+msgid "You have no cookers yet. Add your first one below."
+msgstr "Nta gikoresho urabona. Ongeraho icya mbere hasi."
+
+msgid "Name your new cooker (e.g. Kitchen, Office)"
+msgstr "Tanga izina ry’igikoresho gishya (urugero: Igikoni, Ibiro)"
+
+msgid "Add cooker"
+msgstr "Ongeraho igikoresho"
+
+#, python-format
+msgid ""
+"You have reached the limit of %(limit)s cookers. Delete one to add another."
+msgstr ""
+"Wageze ku mubare ntarengwa w’ibikoresho %(limit)s. Siba kimwe kugira ngo "
+"wongeremo ikindi."
+
+msgid "Main menu"
+msgstr "Menu nkuru"
+
+msgid "Close menu"
+msgstr "Funga menu"
+
+msgid "Cooker"
+msgstr "Igikoresho"
+
+msgid "Dashboard"
+msgstr "Imbonerahamwe"
+
+msgid "Cost of usage"
+msgstr "Igiciro cyo gukoresha"
+
+msgid "Recent cooks"
+msgstr "Amateka aheruka"
+
+msgid "Sensor and testing"
+msgstr "Igipimo n’ibigeragezo"
+
+msgid "Tools"
+msgstr "Ibikoresho"
+
+msgid "Open on your phone"
+msgstr "Fungura kuri telefone yawe"
+
+msgid "Switch light or dark theme"
+msgstr "Hindura hagati y’urumuri n’umwijima"
+
+msgid "Light / dark"
+msgstr "Urumuri / umwijima"
+
+msgid "Lightweight mode"
+msgstr "Uburyo bworoheje"
+
+msgid "Open menu"
+msgstr "Fungura menu"
+
+msgid "Connection"
+msgstr "Umuyoboro"
+
+msgid "Plan your cook"
+msgstr "Tegura iteka ryawe"
+
+msgid "Choose what you cook and how much, then press Start cooking."
+msgstr "Hitamo icyo uteka n’ingano yacyo, hanyuma ukande Tangira guteka."
+
+msgid "Choose a food"
+msgstr "Hitamo ikiryo"
+
+msgid "Food"
+msgstr "Ikiryo"
+
+msgid "How much are you cooking?"
+msgstr "Uteka ingana iki?"
+
+msgid "Amount of food in kg"
+msgstr "Ingano y’ikiryo muri kg"
+
+msgid "Other amount"
+msgstr "Indi ngano"
+
+msgid "Choose how much you are cooking."
+msgstr "Hitamo ingano uteka."
+
+msgid "How should it cook?"
+msgstr "Bitekwe bite?"
+
+msgid "Cooking mode"
+msgstr "Uburyo bwo guteka"
+
+msgid "Fine tuning"
+msgstr "Ibindi bikosorwa"
+
+msgid "Temperature"
+msgstr "Ubushyuhe"
+
+#, python-format
+msgid "Target %(t)s"
+msgstr "Intego %(t)s"
+
+msgid "Time left"
+msgstr "Igihe gisigaye"
+
+msgid "Preheat"
+msgstr "Gushyushya"
+
+msgid "Boil"
+msgstr "Kubira"
+
+msgid "Simmer"
+msgstr "Kubira gake"
+
+msgid "Ready"
+msgstr "Byashye"
+
+msgid "Energy used"
+msgstr "Ingufu zakoreshejwe"
+
+#, python-format
+msgid "%(pct)s%% of the energy cap"
+msgstr "%(pct)s%% by’umubare ntarengwa w’ingufu"
+
+msgid "Heater power"
+msgstr "Ingufu z’ubushyuhe"
+
+msgid "Pressure cooking on or off"
+msgstr "Guteka mu muvuduko bifunguye cyangwa bifunze"
+
+msgid "Pressure"
+msgstr "Umuvuduko"
+
+msgid "Sunlight right now"
+msgstr "Izuba ubu"
+
+msgid "Reading sunlight…"
+msgstr "Turimo gusoma izuba…"
+
+msgid "Live chart"
+msgstr "Igishushanyo cy’ako kanya"
+
+msgid "Energy"
+msgstr "Ingufu"
+
+msgid "Power"
+msgstr "Ingufu z’umuriro"
+
+msgid "Lightweight mode: charts are off to save battery."
+msgstr "Uburyo bworoheje: ibishushanyo byazimye kugira ngo batiri idashira."
+
+msgid "Cooking controls"
+msgstr "Ibigenzura guteka"
+
+msgid "Start cooking"
+msgstr "Tangira guteka"
+
+msgid "Stop"
+msgstr "Hagarika"
+
+msgid "Reset the cooker"
+msgstr "Subiza igikoresho uko cyari kimeze"
+
+msgid "Close"
+msgstr "Funga"
+
+msgid "Cost at REG tariff"
+msgstr "Igiciro ku giciro cya REG"
+
+msgid "RWF this cook"
+msgstr "RWF kuri iri teka"
+
+msgid "Rate now"
+msgstr "Igiciro cy’ubu"
+
+msgid "This month"
+msgstr "Uku kwezi"
+
+msgid "Loading tariff…"
+msgstr "Turimo gushaka igiciro…"
+
+msgid "Charcoal saved"
+msgstr "Amakara yazigamwe"
+
+msgid "RWF saved so far"
+msgstr "RWF zazigamwe kugeza ubu"
+
+msgid "Solar energy used"
+msgstr "Ingufu z’izuba zakoreshejwe"
+
+msgid "kWh · worth"
+msgstr "kWh · zingana na"
+
+msgid "Charcoal it replaces"
+msgstr "Amakara asimbuwe"
+
+msgid "kg ·"
+msgstr "kg ·"
+
+msgid "Energy stored"
+msgstr "Ingufu zibitswe"
+
+msgid "Usable above the reserve"
+msgstr "Ikoreshwa hejuru y’ibikwa"
+
+msgid "Battery voltage (V)"
+msgstr "Voltage ya batiri (V)"
+
+msgid "e.g. 13.1"
+msgstr "urug. 13,1"
+
+msgid "Check charge"
+msgstr "Reba umuriro"
+
+msgid "Clear"
+msgstr "Siba"
+
+msgid "Optional: current (A)"
+msgstr "Si ngombwa: umuriro (A)"
+
+msgid "e.g. 8"
+msgstr "urug. 8"
+
+msgid "Current in amps"
+msgstr "Umuriro muri ampere"
+
+msgid ""
+"Amps at the moment you measured: positive while the battery is discharging, "
+"negative while it is charging. Leave empty if it was resting."
+msgstr ""
+"Ampere igihe wapimaga: ni nziza batiri iri gukoreshwa, ni mbi iri kuzura. "
+"Reka ubusa niba yari iruhutse."
+
+#, python-format
+msgid ""
+"LiFePO4 voltage is only accurate to about ±10%%. Measure after the battery "
+"has rested for about 30 minutes."
+msgstr ""
+"Voltage ya batiri ya LiFePO4 ipima neza hafi ya ±10%% gusa. Pima nyuma "
+"y’iminota hafi 30 batiri iruhutse."
+
+msgid ""
+"Solar charging between readings is not counted. The estimate only goes down "
+"while the cooker runs. Enter a new voltage after the panels have charged the"
+" battery."
+msgstr ""
+"Umuriro uzanwa n’izuba hagati y’ibipimo ntubarwa. Ibigereranyo bigabanuka "
+"gusa igikoresho kiri guteka. Andika voltage nshya nyuma y’uko imbaho z’izuba"
+" zuzuza batiri."
+
+msgid "Try a sun level:"
+msgstr "Gerageza urwego rw’izuba:"
+
+msgid "High"
+msgstr "Rinshi"
+
+msgid "Medium"
+msgstr "Ringaniye"
+
+msgid "Low"
+msgstr "Rike"
+
+msgid "Auto"
+msgstr "Byikoresha"
+
+msgid "Solar-cell sensor."
+msgstr "Igipimo cy’akagari k’izuba."
+
+msgid ""
+"The sensor sends the raw voltage of a small solar cell; the server turns it "
+"into W/m² with a factor."
+msgstr ""
+"Igipimo cyohereza voltage y’akagari gato k’izuba; seriveri iyihindura W/m² "
+"ikoresheje ikigereranyo."
+
+#, python-format
+msgid "Now: %(mv)s mV × %(factor)s W/m² per mV (%(cal)s)."
+msgstr "Ubu: %(mv)s mV × %(factor)s W/m² kuri mV (%(cal)s)."
+
+msgid ""
+"To calibrate, in strong sun type the true W/m² from a reference (a "
+"pyranometer you can borrow, or a weather service) and press Calibrate:"
+msgstr ""
+"Kugira ngo upime, izuba ryinshi, andika W/m² nyakuri iturutse ku gipimo "
+"(pyranometer ushobora kuguza, cyangwa serivisi y’iteganyagihe) hanyuma "
+"ukande Pima:"
+
+msgid "e.g. 850"
+msgstr "urug. 850"
+
+msgid "True sunlight in W/m2"
+msgstr "Izuba nyakuri muri W/m2"
+
+msgid "Calibrate"
+msgstr "Pima"
+
+msgid "Use default"
+msgstr "Koresha igisanzwe"
+
+#, python-format
+msgid ""
+"Connect the solar-cell sensor (Arduino / ESP32): send %(example)s "
+"(millivolts across the shunt) as a POST with the header %(header)s to"
+msgstr ""
+"Shyiramo igipimo cy’akagari k’izuba (Arduino / ESP32): ohereza %(example)s "
+"(milivolo ku nsinga ya shunt) nka POST ufite umutwe %(header)s kuri"
+
+msgid "Device key (keep it secret)"
+msgstr "Urufunguzo rw’igikoresho (rugumane ibanga)"
+
+msgid "Copy address"
+msgstr "Kopora aderesi"
+
+msgid "Copy key"
+msgstr "Kopora urufunguzo"
+
+msgid "Target temperature"
+msgstr "Ubushyuhe bugamijwe"
+
+msgid "Simulation speed"
+msgstr "Umuvuduko w’igerageza"
+
+msgid ""
+"Power and target apply in Manual and Semi. Auto sets them for the food you "
+"chose."
+msgstr ""
+"Ingufu n’intego bikora mu buryo bwa Ku gihe na Bivanze. Byikoresha "
+"bibishyiraho bijyanye n’ikiryo wahisemo."
+
+msgid "Tap to enlarge"
+msgstr "Kanda ngo bigure"
+
+msgid "QR code to open this cooker"
+msgstr "QR code yo gufungura iki gikoresho"
+
+msgid "The QR image could not load. Try Open full size."
+msgstr "Ishusho ya QR ntiyabashije kuboneka. Gerageza Fungura nini."
+
+msgid "Open full size"
+msgstr "Fungura nini"
+
+msgid "Scan it with your phone camera. Every device controls the same cooker."
+msgstr ""
+"Yisuzumishe kamera ya telefone yawe. Buri gikoresho cyose kigenzura "
+"igikoresho kimwe."
+
+msgid "Your food is ready"
+msgstr "Ibiryo byawe byashye"
+
+msgid "Cook complete."
+msgstr "Guteka byarangiye."
+
+msgid "Done"
+msgstr "Byarangiye"
+
+msgid "Sign in"
+msgstr "Injira"
+
+msgid "Sign in to your cookers"
+msgstr "Injira ku bikoresho byawe"
+
+msgid "Username"
+msgstr "Izina ry’ukoresha"
+
+msgid "New here?"
+msgstr "Uri mushya?"
+
+msgid "Create an account"
+msgstr "Fungura konti"
+
+msgid "Account created"
+msgstr "Konti yafunguwe"
+
+msgid ""
+"Your account was created, but an administrator has to approve it before you "
+"can sign in. Please come back later and sign in with the username and "
+"password you just chose."
+msgstr ""
+"Konti yawe yafunguwe, ariko umuyobozi agomba kuyemeza mbere y’uko winjira. "
+"Ongera uze nyuma winjire ukoresheje izina ry’ukoresha n’ijambobanga "
+"wihitiyemo."
+
+msgid "Back to sign in"
+msgstr "Subira ku kwinjira"
+
+msgid "Create account"
+msgstr "Fungura konti"
+
+msgid "Create your account"
+msgstr "Fungura konti yawe"
+
+msgid "Already have one?"
+msgstr "Usanzwe ufite konti?"
+
+msgid "Kitchen cooker"
+msgstr "Igikoresho cyo mu gikoni"
+
+#, python-format
+msgid "%(user)s was approved and can now sign in."
+msgstr "%(user)s yemejwe kandi ashobora kwinjira."
+
+#, python-format
+msgid "%(user)s was rejected and removed."
+msgstr "%(user)s yahakanywe kandi yasibwe."
+
+#, python-format
+msgid "You can have up to %(n)d cookers."
+msgstr "Ushobora kugira ibikoresho bigera kuri %(n)d."
+
+msgid "My cooker"
+msgstr "Igikoresho cyanjye"
+
+msgid "Smart cooker simulator dashboard"
+msgstr "Imbonerahamwe y’igikoresho cy’ubwenge cyo guteka"
+
+#, python-format
+msgid "You cannot change %(user)s."
+msgstr "Ntushobora guhindura %(user)s."
+
+#, python-format
+msgid "%(user)s can now sign in."
+msgstr "%(user)s ashobora kwinjira ubu."
+
+#, python-format
+msgid "%(user)s was disabled."
+msgstr "%(user)s yahagaritswe."
+
+#, python-format
+msgid "%(user)s and their cookers were deleted."
+msgstr "%(user)s n’ibikoresho bye byasibwe."
+
+msgid "Superuser rights are managed in Django admin."
+msgstr "Ububasha bw’umuyobozi mukuru bukorwa muri Django admin."
+
+#, python-format
+msgid "%(user)s is now an admin."
+msgstr "%(user)s ubu ni umuyobozi."
+
+#, python-format
+msgid "%(user)s is no longer an admin."
+msgstr "%(user)s ntakiri umuyobozi."
+
+#, python-format
+msgid "Password updated for %(user)s."
+msgstr "Ijambobanga rya %(user)s ryavuguruwe."
+
+#, python-format
+msgid "%(name)s was reset."
+msgstr "%(name)s cyasubijwe uko cyari kimeze."
+
+#, python-format
+msgid "%(name)s was deleted."
+msgstr "%(name)s cyasibwe."
