@@ -191,7 +191,7 @@ if os.environ.get("RUN_MAIN") != "true":      # once, not again in the auto-relo
     print("Sizzle Sense database: %s%s" % (
         ("PostgreSQL at %s (online)" % _db["HOST"]) if "postgresql" in _db["ENGINE"]
         else ("SQLite file %s (local only: accounts made online are NOT here)" % _db["NAME"]),
-        ("  [settings read from .env]" if ENV_FILE_KEYS else "")))
+        ("  [settings read from .env]" if ENV_FILE_KEYS else "")), file=sys.stderr)   # stderr: tools like Vercel read stdout as JSON
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
